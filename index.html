@@ -37,8 +37,8 @@ header.top h1{font-size:18px;margin:0;flex:1}
 .icb{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--card);border:1px solid var(--line)}
 main{flex:1;padding:14px 14px calc(92px + env(safe-area-inset-bottom))}
 nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
-nav.tabs button{padding:9px 4px 8px;font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs button{padding:9px 2px 8px;font-size:11.5px;white-space:nowrap;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
 nav.tabs button .i{font-size:21px;line-height:1.2}
 nav.tabs button.on{color:var(--acc);font-weight:700}
 nav.tabs .dot{position:absolute;top:5px;inset-inline-start:calc(50% + 8px);min-width:19px;height:19px;border-radius:10px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
@@ -211,7 +211,7 @@ function renderLogin() {
 }
 
 /* ---------- shell ---------- */
-const TABS = [["home", "🏠", "النهارده"], ["decide", "✅", "القرار"], ["replies", "💬", "الردود"], ["follow", "📮", "المتابعة"]];
+const TABS = [["home", "🏠", "النهارده"], ["decide", "✅", "القرار"], ["replies", "💬", "الردود"], ["offers", "📥", "عروض واردة"], ["follow", "📮", "المتابعة"]];
 let $main, $nav;
 function shell() {
   $main = h("main");
@@ -225,14 +225,14 @@ function shell() {
 }
 function drawNav() {
   const hm = S.home || {};
-  const badge = { decide: hm.need, replies: hm.replies_new, follow: hm.due };
+  const badge = { decide: hm.need, replies: hm.replies_new, offers: (hm.offers_new || 0) + (hm.unsure_new || 0), follow: hm.due };
   mount($nav, ...TABS.map(([id, ic, lb]) => h("button", { class: S.tab === id ? "on" : "", onclick: () => go(id) },
     h("span", { class: "i" }, ic), lb, (id !== "decide" && badge[id] > 0) && h("span", { class: "dot" }, badge[id]))));
 }
 async function refreshHome() { const d = await run(call("home")); if (d) { S.home = d; drawNav(); } return d; }
 function go(tab, force) {
   S.tab = tab; drawNav(); window.scrollTo(0, 0);
-  ({ home: viewHome, decide: viewDecide, replies: viewReplies, follow: viewFollow })[tab](force);
+  ({ home: viewHome, decide: viewDecide, replies: viewReplies, offers: viewOffers, follow: viewFollow })[tab](force);
 }
 
 /* ---------- home ---------- */
@@ -243,7 +243,8 @@ async function viewHome() {
   mount($main, 
     h("div", { class: "tiles" },
       tile(d.need, "مستني قرارك", d.need_rec > 0 ? d.need_rec + " عليهم ترشيح من الوكيل" : "جهات جاهزة ومتراجعة", true, () => { D.view = "need"; D.lane = null; D.channel = null; go("decide", true); }),
-      tile(d.replies_new, "ردود جديدة", "محتاجة تبص عليها", true, () => go("replies")),
+      tile(d.replies_new, "ردود جديدة", "على رسايل إنت بعتّها", true, () => go("replies")),
+      tile(d.offers_new || 0, "عروض واردة", (d.unsure_new > 0 ? d.unsure_new + " مش متأكد منهم · " : "") + "من طرف ما راسلتوش", true, () => go("offers")),
       tile(d.due, "متابعة مستحقة", "عدّى 7 أيام من غير رد", true, () => { F.view = "due"; go("follow", true); }),
       tile(d.approved, "وافقت ولسه ما اتبعتش", "مستنية نص ومسودة", false, () => { D.view = "approved"; go("decide", true); })),
     h("div", { class: "card small mut center" }, "اتبعت ", h("b", null, d.sent), " · ردّوا ", h("b", null, d.replied), " · تعذّر ", h("b", null, d.bounced),
@@ -355,26 +356,51 @@ function entRow(it, sub) {
     it.decision && h("span", { class: "chip " + DEC[it.decision][1] }, DEC[it.decision][0]));
 }
 
-/* ---------- replies ---------- */
-const R = { status: "new" };
-async function viewReplies() {
-  const head = h("div", { class: "seg" }, [["new", "جديدة"], ["all", "الكل"]].map(([v, l]) => h("button", { class: R.status === v ? "on" : "", onclick: () => { R.status = v; viewReplies(); } }, l)));
-  mount($main, head, spinner());
-  const list = await run(call("replies", { status: R.status })); if (!list || S.tab !== "replies") return;
-  mount($main, head, list.map((r) => h("div", { class: "card" },
+/* ---------- replies (answers to mail Hamdy sent) + inbound offers (from parties he never contacted) ---------- */
+const R = { status: "new" }, O = { status: "new" };
+function msgCard(r, refresh) {
+  const offer = r.kind === "offer" || r.kind === "unsure";
+  return h("div", { class: "card" },
     h("div", { style: "display:flex;justify-content:space-between;gap:8px;align-items:baseline" },
-      h("b", null, r.entity_name || "جهة مش معروفة"), h("span", { class: "small mut" }, fmtDate(r.received_at))),
+      h("b", null, offer ? (r.sender || "").replace(/\s*<.*>\s*$/, "") || "مرسل مش معروف" : r.entity_name || "جهة مش معروفة"), h("span", { class: "small mut" }, fmtDate(r.received_at))),
+    h("div", { class: "chips" },
+      h("span", { class: "chip " + (r.kind === "offer" ? "ok" : r.kind === "unsure" ? "warn" : "info") }, r.kind === "offer" ? "عرض جديد — ما راسلتوش قبل كده" : r.kind === "unsure" ? "مش متأكد إنه عرض" : "رد على رسالتك"),
+      offer && r.entity_name && h("span", { class: "chip" }, "موجودة عندك: " + r.entity_name)),
     r.sender && h("div", { class: "small mut ltr" }, r.sender),
-    r.subject && h("div", { class: "small mut" }, r.subject),
-    h("div", { class: "kv" }, h("div", { class: "k" }, "ملخص الرد"), h("div", { class: "v" }, linkify(r.summary))),
+    r.subject && h("div", { class: "small mut txt" }, r.subject),
+    r.risk && h("div", { class: "box bad" }, h("b", null, "⚠️ تحذير: ممكن يكون نصب"), r.risk),
+    r.asks && h("div", { class: "kv" }, h("div", { class: "k" }, "طالبين إيه"), h("div", { class: "v" }, linkify(r.asks))),
+    h("div", { class: "kv" }, h("div", { class: "k" }, offer ? "ملخص الرسالة" : "ملخص الرد"), h("div", { class: "v" }, linkify(r.summary))),
     r.suggested_reply && h("div", { class: "box info" }, h("b", null, "رد مقترح (مسودة للمراجعة، مش مبعوت)"), h("div", { class: "txt" }, r.suggested_reply),
       h("button", { class: "btn sm", style: "margin-top:8px", onclick: () => copy(r.suggested_reply) }, "انسخ")),
     h("div", { style: "display:flex;gap:8px;margin-top:10px" },
       r.entity_id && h("button", { class: "btn sm", onclick: () => openEntity(r.entity_id) }, "افتح الجهة"),
       h("button", { class: "btn sm " + (r.status === "new" ? "acc" : ""), onclick: async () => {
-        if (await run(call("reply_status", { id: r.id, status: r.status === "new" ? "done" : "new" }), r.status === "new" ? "اتعلّم إنه خلص" : "رجع جديد")) { await refreshHome(); viewReplies(); } } },
-        r.status === "new" ? "خلّصته ✓" : "رجّعه جديد")))),
-    !list.length && empty("📭", R.status === "new" ? "مفيش ردود جديدة" : "مفيش ردود"));
+        if (await run(call("reply_status", { id: r.id, status: r.status === "new" ? "done" : "new" }), r.status === "new" ? "اتعلّم إنه خلص" : "رجع جديد")) { await refreshHome(); refresh(); } } },
+        r.status === "new" ? "خلّصته ✓" : "رجّعه جديد")));
+}
+const segStatus = (st, fn) => h("div", { class: "seg" }, [["new", "جديدة"], ["all", "الكل"]].map(([v, l]) => h("button", { class: st.status === v ? "on" : "", onclick: () => { st.status = v; fn(); } }, l)));
+async function viewReplies() {
+  const head = segStatus(R, viewReplies);
+  mount($main, head, spinner());
+  const all = await run(call("replies", { status: R.status })); if (!all || S.tab !== "replies") return;
+  const list = all.filter((r) => !r.kind || r.kind === "reply");
+  mount($main, head, h("div", { class: "small mut", style: "margin:0 2px 10px" }, "ردود على رسايل إنت بعتّها. العروض من أطراف جديدة في تبويب «عروض واردة»."),
+    list.map((r) => msgCard(r, viewReplies)), !list.length && empty("📭", R.status === "new" ? "مفيش ردود جديدة" : "مفيش ردود"));
+}
+async function viewOffers() {
+  const head = segStatus(O, viewOffers);
+  mount($main, head, spinner());
+  const all = await run(call("replies", { status: O.status })); if (!all || S.tab !== "offers") return;
+  drawOffers(head, all);
+}
+function drawOffers(head, all) {
+  const offers = all.filter((r) => r.kind === "offer"), unsure = all.filter((r) => r.kind === "unsure");
+  mount($main, head, h("div", { class: "small mut", style: "margin:0 2px 10px" }, "رسايل من أطراف إنت ما راسلتهمش وهم اللي بيعرضوا تعاون. مفيش هنا ردود على رسايلك."),
+    offers.map((r) => msgCard(r, viewOffers)),
+    !offers.length && empty("📥", O.status === "new" ? "مفيش عروض جديدة" : "مفيش عروض"),
+    unsure.length > 0 && h("h2", null, "مش متأكد منهم (" + unsure.length + ")"),
+    unsure.map((r) => msgCard(r, viewOffers)));
 }
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast("اتنسخ"); } catch (e) { toast("ما قدرتش أنسخ"); } }
 
