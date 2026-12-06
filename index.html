@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://yairqeuqjoqmmnbbxwbt.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0f6b5c">
+<title>لوحة المعلنين</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f5f3ee; --card:#ffffff; --ink:#1d2421; --mut:#66706b; --line:#e4e0d7;
+  --acc:#0f6b5c; --acc-ink:#ffffff; --acc-soft:#e2f1ed;
+  --ok:#1f8a4c; --ok-soft:#e3f4e9; --warn:#a86400; --warn-soft:#fdf1da; --bad:#b3372d; --bad-soft:#fbe7e4;
+  --info:#2c5aa0; --info-soft:#e6eefb; --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#121614; --card:#1b211e; --ink:#e9eeeb; --mut:#98a39d; --line:#2b332f;
+    --acc:#3fb39d; --acc-ink:#06201b; --acc-soft:#17332d;
+    --ok:#5fce8a; --ok-soft:#173223; --warn:#f0b354; --warn-soft:#3a2c12; --bad:#f08379; --bad-soft:#3d1c19;
+    --info:#8db4f2; --info-soft:#1a2942; --shadow:none; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--acc)}
+.ltr{direction:ltr;unicode-bidi:isolate;text-align:left}
+#app{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+header.top h1{font-size:18px;margin:0;flex:1}
+.icb{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--card);border:1px solid var(--line)}
+main{flex:1;padding:14px 14px calc(92px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs button{padding:9px 4px 8px;font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
+nav.tabs button .i{font-size:21px;line-height:1.2}
+nav.tabs button.on{color:var(--acc);font-weight:700}
+nav.tabs .dot{position:absolute;top:5px;inset-inline-start:calc(50% + 8px);min-width:19px;height:19px;border-radius:10px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:start;box-shadow:var(--shadow);display:block;width:100%}
+.tile .n{font-size:34px;font-weight:800;line-height:1.1}
+.tile .t{font-weight:700;margin-top:2px}
+.tile .s{font-size:12.5px;color:var(--mut);margin-top:2px}
+.tile.hot{border-color:var(--acc);background:var(--acc-soft)}
+.tile.hot .n{color:var(--acc)}
+h2{font-size:15px;margin:18px 2px 8px;color:var(--mut);font-weight:700}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.row .g{flex:1;min-width:0}
+.row .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .sb{font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .cnt{font-weight:800;color:var(--acc)}
+.score{flex:none;min-width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:var(--acc-soft);color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.chip.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.chip.info{background:var(--info-soft);color:var(--info);border-color:transparent}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--mut)}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+.box{border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14.5px}
+.box.warn{background:var(--warn-soft);color:var(--warn)}
+.box.info{background:var(--info-soft);color:var(--info)}
+.box.ok{background:var(--ok-soft);color:var(--ok)}
+.box.bad{background:var(--bad-soft);color:var(--bad)}
+.box b{display:block;font-size:12.5px;margin-bottom:2px}
+.big{font-size:21px;font-weight:800;margin:0;line-height:1.35}
+.dom{font-size:14px}
+.txt,.kv .v{unicode-bidi:plaintext;text-align:start}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.acts{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-top:14px}
+.btn{padding:13px 10px;border-radius:14px;font-weight:700;border:1px solid var(--line);background:var(--card);text-align:center}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.bad{color:var(--bad);border-color:var(--bad)}
+.btn.warn{color:var(--warn);border-color:var(--warn)}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.sm{padding:8px 12px;font-size:14px;border-radius:10px}
+.btn.wide{width:100%;margin-top:8px}
+.btn[disabled]{opacity:.5}
+.link{color:var(--acc);font-weight:700;padding:8px 4px}
+.mut{color:var(--mut)} .small{font-size:13px}
+.center{text-align:center}
+.empty{text-align:center;color:var(--mut);padding:40px 16px}
+.empty .e{font-size:42px}
+.kv{margin:10px 0}
+.kv .k{font-size:12.5px;color:var(--mut);font-weight:700}
+.kv .v{overflow-wrap:anywhere;white-space:pre-wrap}
+.sec{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
+.sec>h3{font-size:14px;margin:10px 0 2px;color:var(--acc)}
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sheet .in{max-width:720px;margin:0 auto;padding:0 14px calc(40px + env(safe-area-inset-bottom))}
+.sheet .bar{position:sticky;top:0;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 8px;display:flex;align-items:center;gap:8px;z-index:2;border-bottom:1px solid var(--line);margin-bottom:12px}
+.sheet .bar .ttl{flex:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.modal .m{background:var(--card);width:100%;max-width:720px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.modal h3{margin:0 0 6px}
+textarea,input[type=text],input[type=password],input[type=search],input[type=date],select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+textarea{min-height:90px;resize:vertical}
+#toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:0;right:0;z-index:40;display:flex;justify-content:center;pointer-events:none}
+#toast .t{pointer-events:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;display:flex;gap:14px;align-items:center;max-width:92%;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14.5px}
+#toast .t button{color:inherit;font-weight:800;text-decoration:underline}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:sp .8s linear infinite;margin:40px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.login{max-width:380px;margin:0 auto;padding:12vh 20px 20px}
+.login h1{font-size:24px;margin:0 0 4px}
+.login label{display:block;font-weight:700;margin:14px 0 6px;font-size:14px}
+.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:22px}
+.prog{font-size:13px;color:var(--mut);margin:0 2px 8px;display:flex;justify-content:space-between}
+.ev{font-size:13.5px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ev:last-child{border-bottom:0}
+.sw{display:flex;align-items:center;gap:10px;justify-content:space-between}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<script>
+"use strict";
+const API = "https://yairqeuqjoqmmnbbxwbt.supabase.co/functions/v1/app";
+const S = { tok: localStorage.getItem("hw_tok"), tab: "home", home: null };
+const $app = document.getElementById("app");
+
+/* ---------- helpers ---------- */
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const k in (props || {})) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "value") el.value = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+function linkify(text) {
+  const out = []; const s = String(text == null ? "" : text);
+  const re = /https?:\/\/[^\s<>"'،؛)]+/g; let last = 0, m;
+  while ((m = re.exec(s))) {
+    if (m.index > last) out.push(s.slice(last, m.index));
+    out.push(h("a", { href: m[0], target: "_blank", rel: "noopener noreferrer", class: "ltr" }, m[0].replace(/^https?:\/\/(www\.)?/, "").slice(0, 48)));
+    last = m.index + m[0].length;
+  }
+  if (last < s.length) out.push(s.slice(last));
+  return out;
+}
+function mount(el, ...kids) { el.replaceChildren(...kids.flat(Infinity).filter((c) => c != null && c !== false).map((c) => (c.nodeType ? c : document.createTextNode(String(c))))); }
+const fmtDate = (d) => { if (!d) return ""; const x = new Date(d); return isNaN(x) ? String(d) : x.toLocaleDateString("ar-EG", { day: "numeric", month: "short" }); };
+const fmtDT = (d) => { if (!d) return ""; const x = new Date(d); return isNaN(x) ? String(d) : x.toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); };
+const DEC = { approve: ["موافقة", "ok"], edit: ["محتاجة تعديل", "warn"], reject: ["مرفوضة", "bad"] };
+const LANG = { tr: "تركي", ar: "عربي", "ar-eg": "مصري", en: "إنجليزي", fr: "فرنساوي", "en+ar": "إنجليزي+عربي", other: "لغة تانية" };
+
+let toastT;
+function toast(msg, actLabel, act) {
+  const box = document.getElementById("toast"); mount(box, );
+  const t = h("div", { class: "t" }, h("span", null, msg), actLabel && h("button", { onclick: () => { mount(box, ); act(); } }, actLabel));
+  box.append(t); clearTimeout(toastT); toastT = setTimeout(() => mount(box, ), actLabel ? 7000 : 3200);
+}
+async function post(body, auth) {
+  let r;
+  try {
+    r = await fetch(API, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, auth && S.tok ? { Authorization: "Bearer " + S.tok } : {}), body: JSON.stringify(body) });
+  } catch (e) { throw new Error("مفيش اتصال بالنت. جرّب تاني"); }
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401 && auth) { localStorage.removeItem("hw_tok"); S.tok = null; renderLogin(); throw new Error("سجّل الدخول تاني"); }
+  if (!r.ok) throw new Error(j.error || "حصلت مشكلة. جرّب تاني");
+  return j;
+}
+const call = (fn, args) => post({ action: "call", fn, args: args || {} }, true).then((j) => j.data);
+async function run(p, okMsg) { try { const r = await p; if (okMsg) toast(okMsg); return r; } catch (e) { toast(e.message); return null; } }
+const spinner = () => h("div", { class: "spin" });
+const empty = (e, t) => h("div", { class: "empty" }, h("div", { class: "e" }, e), h("div", null, t));
+
+/* ---------- login / setup ---------- */
+function renderLogin() {
+  const code = (location.hash.match(/setup=([a-f0-9]{16,})/) || [])[1];
+  const p1 = h("input", { type: "password", autocomplete: code ? "new-password" : "current-password" });
+  const p2 = h("input", { type: "password", autocomplete: "new-password" });
+  const err = h("div", { class: "err" });
+  const btn = h("button", { class: "btn acc wide", type: "submit" }, code ? "احفظ وادخل" : "دخول");
+  const form = h("form", { class: "login", onsubmit: async (ev) => {
+    ev.preventDefault(); err.textContent = "";
+    if (code && p1.value !== p2.value) { err.textContent = "الكلمتين مش زي بعض"; return; }
+    if (code && p1.value.length < 8) { err.textContent = "كلمة السر لازم تكون 8 حروف على الأقل"; return; }
+    btn.disabled = true;
+    try {
+      const j = await post(code ? { action: "setup", code, pass: p1.value } : { action: "login", pass: p1.value });
+      S.tok = j.token; localStorage.setItem("hw_tok", j.token);
+      history.replaceState(null, "", location.pathname); boot();
+    } catch (e) { err.textContent = e.message; btn.disabled = false; }
+  } },
+    h("h1", null, "لوحة المعلنين"),
+    h("div", { class: "mut" }, code ? "اختار كلمة سر للتطبيق. هتستخدمها على أي جهاز." : "حمدي ووفاء"),
+    h("label", null, code ? "كلمة سر جديدة" : "كلمة السر"), p1,
+    code && h("label", null, "اكتبها تاني"), code && p2,
+    err, btn);
+  mount($app, form); p1.focus();
+}
+
+/* ---------- shell ---------- */
+const TABS = [["home", "🏠", "النهارده"], ["decide", "✅", "القرار"], ["replies", "💬", "الردود"], ["follow", "📮", "المتابعة"]];
+let $main, $nav;
+function shell() {
+  $main = h("main");
+  $nav = h("div", { class: "in" });
+  mount($app, 
+    h("header", { class: "top" }, h("h1", null, "لوحة المعلنين"),
+      h("button", { class: "icb", "aria-label": "بحث", onclick: openSearch }, "🔍"),
+      h("button", { class: "icb", "aria-label": "تحديث", onclick: () => go(S.tab, true) }, "🔄"),
+      h("button", { class: "icb", "aria-label": "المزيد", onclick: openMore }, "⚙️")),
+    $main, h("nav", { class: "tabs" }, $nav));
+}
+function drawNav() {
+  const hm = S.home || {};
+  const badge = { decide: hm.need, replies: hm.replies_new, follow: hm.due };
+  mount($nav, ...TABS.map(([id, ic, lb]) => h("button", { class: S.tab === id ? "on" : "", onclick: () => go(id) },
+    h("span", { class: "i" }, ic), lb, (id !== "decide" && badge[id] > 0) && h("span", { class: "dot" }, badge[id]))));
+}
+async function refreshHome() { const d = await run(call("home")); if (d) { S.home = d; drawNav(); } return d; }
+function go(tab, force) {
+  S.tab = tab; drawNav(); window.scrollTo(0, 0);
+  ({ home: viewHome, decide: viewDecide, replies: viewReplies, follow: viewFollow })[tab](force);
+}
+
+/* ---------- home ---------- */
+async function viewHome() {
+  mount($main, spinner());
+  const d = await refreshHome(); if (!d || S.tab !== "home") return;
+  const tile = (n, t, s, hot, fn) => h("button", { class: "tile" + (hot && n > 0 ? " hot" : ""), onclick: fn }, h("div", { class: "n" }, n), h("div", { class: "t" }, t), h("div", { class: "s" }, s));
+  mount($main, 
+    h("div", { class: "tiles" },
+      tile(d.need, "مستني قرارك", d.need_rec > 0 ? d.need_rec + " عليهم ترشيح من الوكيل" : "جهات جاهزة ومتراجعة", true, () => { D.view = "need"; D.lane = null; D.channel = null; go("decide", true); }),
+      tile(d.replies_new, "ردود جديدة", "محتاجة تبص عليها", true, () => go("replies")),
+      tile(d.due, "متابعة مستحقة", "عدّى 7 أيام من غير رد", true, () => { F.view = "due"; go("follow", true); }),
+      tile(d.approved, "وافقت ولسه ما اتبعتش", "مستنية نص ومسودة", false, () => { D.view = "approved"; go("decide", true); })),
+    h("div", { class: "card small mut center" }, "اتبعت ", h("b", null, d.sent), " · ردّوا ", h("b", null, d.replied), " · تعذّر ", h("b", null, d.bounced),
+      d.edit + d.rejected > 0 ? [" · تعديل ", h("b", null, d.edit), " · مرفوض ", h("b", null, d.rejected)] : null),
+    h("h2", null, "المستني قرارك حسب المجال"),
+    d.lanes.map((l) => h("button", { class: "row", onclick: () => { D.view = "need"; D.lane = l.lane; D.channel = null; go("decide", true); } },
+      h("div", { class: "g" }, h("div", { class: "nm" }, l.lane)), h("div", { class: "cnt" }, l.n))),
+    !d.lanes.length && empty("🎉", "مفيش حاجة مستنية قرارك"));
+}
+
+/* ---------- decide ---------- */
+const D = { view: "need", lane: null, channel: null, items: [], total: 0, idx: 0, key: "" };
+const DVIEWS = [["need", "مستني قرارك"], ["approved", "وافقت"], ["edit", "تعديل"], ["rejected", "مرفوض"]];
+const CHAN = [[null, "كل القنوات"], ["email", "إيميل"], ["form", "نموذج"], ["wa", "واتساب"]];
+async function loadD(more) {
+  const args = { view: D.view, limit: 20, offset: more ? D.items.length : 0 };
+  if (D.lane) args.lane = D.lane; if (D.channel) args.channel = D.channel;
+  const key = JSON.stringify([D.view, D.lane, D.channel]);
+  const d = await run(call("list", args)); if (!d) return false;
+  if (!more) { D.items = d.items; D.idx = 0; D.key = key; }
+  else if (key === D.key) { const have = new Set(D.items.map((x) => x.id)); for (const it of d.items) if (!have.has(it.id)) D.items.push(it); }
+  D.total = d.total; return true;
+}
+async function viewDecide(force) {
+  const key = JSON.stringify([D.view, D.lane, D.channel]);
+  if (force || key !== D.key || !D.items.length) { mount($main, dHead(), spinner()); if (!(await loadD())) return; }
+  if (S.tab === "decide") drawDecide();
+}
+function dHead() {
+  return [
+    h("div", { class: "seg" }, DVIEWS.map(([v, l]) => h("button", { class: D.view === v ? "on" : "", onclick: () => { D.view = v; viewDecide(true); } }, l))),
+    D.view === "need" && h("div", { class: "seg" },
+      CHAN.map(([c, l]) => h("button", { class: D.channel === c ? "on" : "", onclick: () => { D.channel = c; viewDecide(true); } }, l)),
+      D.lane && h("button", { class: "on", onclick: () => { D.lane = null; viewDecide(true); } }, "✕ " + D.lane))];
+}
+function chipsFor(it) {
+  return h("div", { class: "chips" },
+    it.lane && h("span", { class: "chip" }, it.sub ? it.lane + " › " + it.sub : it.lane),
+    it.market && h("span", { class: "chip" }, it.market),
+    it.email_type && h("span", { class: "chip info" }, it.email_type),
+    it.lang && h("span", { class: "chip" }, LANG[it.lang] || it.lang),
+    it.size && h("span", { class: "chip" }, it.size),
+    it.has_body ? h("span", { class: "chip " + (it.body_review === "اتراجعت ✓" ? "ok" : "warn") }, it.body_review === "اتراجعت ✓" ? "النص متراجع ✓" : "النص مستني مراجعة") : null);
+}
+function recBox(rec) {
+  if (!rec) return null; const d = DEC[rec.rec] || [rec.rec, "info"];
+  return h("div", { class: "box info" }, h("b", null, "ترشيح الوكيل (" + rec.by + "): " + d[0]), rec.reason);
+}
+function drawDecide() {
+  if (D.view !== "need") {
+    mount($main, dHead(), h("div", { class: "prog" }, h("span", null, D.total + " جهة")),
+      D.items.map((it) => entRow(it, it.dnote || it.idea)),
+      !D.items.length && empty("📭", "مفيش حاجة هنا"),
+      D.items.length < D.total && h("button", { class: "btn wide", onclick: async () => { if (await loadD(true)) drawDecide(); } }, "حمّل كمان"));
+    return;
+  }
+  const it = D.items[D.idx];
+  if (!it) {
+    mount($main, dHead(), D.total > 0 && D.items.length
+      ? h("div", { class: "empty" }, h("div", { class: "e" }, "↩️"), h("div", null, "خلصت اللي اتحمّل. فيه " + D.items.length + " اتخطّيتهم."), h("button", { class: "btn wide", onclick: () => { D.idx = 0; drawDecide(); } }, "ارجع للمتخطّي"))
+      : empty("🎉", "مفيش حاجة مستنية قرارك هنا"));
+    return;
+  }
+  const act = (dec) => () => (dec === "approve" ? doDecide(it, dec, "") : askNote(it, dec));
+  mount($main, dHead(),
+    h("div", { class: "prog" }, h("span", null, "فاضل " + D.total), D.idx > 0 && h("button", { class: "link small", onclick: () => { D.idx--; drawDecide(); } }, "→ اللي قبله")),
+    h("div", { class: "card" },
+      h("div", { style: "display:flex;gap:10px;align-items:flex-start" },
+        h("div", { class: "g", style: "flex:1;min-width:0" }, h("p", { class: "big" }, it.name),
+          it.domain && h("a", { class: "dom ltr", href: "https://" + it.domain, target: "_blank", rel: "noopener noreferrer" }, it.domain)),
+        h("div", { class: "score", title: "الدرجة" }, it.score == null ? "–" : it.score)),
+      chipsFor(it),
+      it.alert && h("div", { class: "box warn" }, h("b", null, "تنبيه"), it.alert),
+      recBox(it.rec),
+      it.idea && h("div", { class: "kv" }, h("div", { class: "k" }, "الفكرة"), h("div", { class: "v" }, it.idea + (it.idea.length >= 280 ? "…" : ""))),
+      h("button", { class: "link", onclick: () => openEntity(it.id) }, "افتح كل التفاصيل ←"),
+      h("div", { class: "acts" },
+        h("button", { class: "btn bad", onclick: act("reject") }, "ارفض"),
+        h("button", { class: "btn warn", onclick: act("edit") }, "عدّل"),
+        h("button", { class: "btn ok", onclick: act("approve") }, "وافق ✓")),
+      h("button", { class: "btn wide", onclick: () => { D.idx++; needMore(); drawDecide(); } }, "تخطّي دلوقتي")));
+}
+function needMore() { if (D.items.length - D.idx < 5 && D.items.length < D.total) loadD(true).then((ok) => { if (ok && S.tab === "decide" && D.view === "need" && !D.items[D.idx - 0]) drawDecide(); }); }
+function askNote(it, dec) {
+  const ta = h("textarea", { placeholder: dec === "edit" ? "إيه اللي محتاج يتعدّل؟ (اختياري)" : "سبب الرفض (اختياري)" });
+  const close = () => m.remove();
+  const m = h("div", { class: "modal", onclick: (e) => { if (e.target === m) close(); } }, h("div", { class: "m" },
+    h("h3", null, (dec === "edit" ? "محتاجة تعديل: " : "رفض: ") + it.name), ta,
+    h("button", { class: "btn wide " + (dec === "edit" ? "warn" : "bad"), onclick: () => { close(); doDecide(it, dec, ta.value); } }, "سجّل"),
+    h("button", { class: "btn wide", onclick: close }, "إلغاء")));
+  document.body.append(m); ta.focus();
+}
+async function doDecide(it, dec, note, fromSheet) {
+  const r = await run(call("decide", { id: it.id, decision: dec, note }));
+  if (!r) return false;
+  const i = D.items.findIndex((x) => x.id === it.id);
+  if (D.view === "need" && i >= 0) { D.items.splice(i, 1); D.total = Math.max(0, D.total - 1); if (i < D.idx) D.idx--; needMore(); }
+  if (S.home) { S.home.need = r.need; drawNav(); }
+  if (S.tab === "decide" && !fromSheet) drawDecide();
+  toast(it.name + ": " + DEC[dec][0], "تراجع", async () => {
+    if (await run(call("undo_decide", { id: it.id }), "اترجع في القرار")) { D.key = ""; if (S.tab === "decide") viewDecide(true); refreshHome(); }
+  });
+  return true;
+}
+function entRow(it, sub) {
+  return h("button", { class: "row", onclick: () => openEntity(it.id) },
+    h("div", { class: "score" }, it.score == null ? "–" : it.score),
+    h("div", { class: "g" }, h("div", { class: "nm" }, it.name), h("div", { class: "sb" }, sub || it.lane || "")),
+    it.decision && h("span", { class: "chip " + DEC[it.decision][1] }, DEC[it.decision][0]));
+}
+
+/* ---------- replies ---------- */
+const R = { status: "new" };
+async function viewReplies() {
+  const head = h("div", { class: "seg" }, [["new", "جديدة"], ["all", "الكل"]].map(([v, l]) => h("button", { class: R.status === v ? "on" : "", onclick: () => { R.status = v; viewReplies(); } }, l)));
+  mount($main, head, spinner());
+  const list = await run(call("replies", { status: R.status })); if (!list || S.tab !== "replies") return;
+  mount($main, head, list.map((r) => h("div", { class: "card" },
+    h("div", { style: "display:flex;justify-content:space-between;gap:8px;align-items:baseline" },
+      h("b", null, r.entity_name || "جهة مش معروفة"), h("span", { class: "small mut" }, fmtDate(r.received_at))),
+    r.sender && h("div", { class: "small mut ltr" }, r.sender),
+    r.subject && h("div", { class: "small mut" }, r.subject),
+    h("div", { class: "kv" }, h("div", { class: "k" }, "ملخص الرد"), h("div", { class: "v" }, linkify(r.summary))),
+    r.suggested_reply && h("div", { class: "box info" }, h("b", null, "رد مقترح (مسودة للمراجعة، مش مبعوت)"), h("div", { class: "txt" }, r.suggested_reply),
+      h("button", { class: "btn sm", style: "margin-top:8px", onclick: () => copy(r.suggested_reply) }, "انسخ")),
+    h("div", { style: "display:flex;gap:8px;margin-top:10px" },
+      r.entity_id && h("button", { class: "btn sm", onclick: () => openEntity(r.entity_id) }, "افتح الجهة"),
+      h("button", { class: "btn sm " + (r.status === "new" ? "acc" : ""), onclick: async () => {
+        if (await run(call("reply_status", { id: r.id, status: r.status === "new" ? "done" : "new" }), r.status === "new" ? "اتعلّم إنه خلص" : "رجع جديد")) { await refreshHome(); viewReplies(); } } },
+        r.status === "new" ? "خلّصته ✓" : "رجّعه جديد")))),
+    !list.length && empty("📭", R.status === "new" ? "مفيش ردود جديدة" : "مفيش ردود"));
+}
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast("اتنسخ"); } catch (e) { toast("ما قدرتش أنسخ"); } }
+
+/* ---------- follow-up ---------- */
+const F = { view: "due", items: [], total: 0 };
+const FVIEWS = [["due", "مستحق متابعة"], ["replied", "ردّوا"], ["bounced", "تعذّر"], ["sent", "كل اللي اتبعت"]];
+async function viewFollow() {
+  const head = h("div", { class: "seg" }, FVIEWS.map(([v, l]) => h("button", { class: F.view === v ? "on" : "", onclick: () => { F.view = v; viewFollow(); } }, l)));
+  mount($main, head, spinner());
+  const d = await run(call("list", { view: F.view, limit: 50 })); if (!d || S.tab !== "follow") return;
+  F.items = d.items; F.total = d.total; drawFollow(head);
+}
+function drawFollow(head) {
+  mount($main, head, h("div", { class: "prog" }, h("span", null, F.total + " جهة")),
+    F.items.map((it) => h("button", { class: "row", onclick: () => openEntity(it.id) },
+      h("div", { class: "g" }, h("div", { class: "nm" }, it.name),
+        h("div", { class: "sb" }, (it.last_contact ? "اتبعت " + fmtDate(it.last_contact) + (it.days != null ? " · من " + it.days + " يوم" : "") : "") + (it.reply ? " · " + it.reply : ""))),
+      h("span", { class: "chip " + stCls(it.status) }, it.status))),
+    !F.items.length && empty("👌", F.view === "due" ? "مفيش متابعات مستحقة النهارده" : "مفيش حاجة هنا"),
+    F.items.length < F.total && h("button", { class: "btn wide", onclick: async () => {
+      const d = await run(call("list", { view: F.view, limit: 50, offset: F.items.length })); if (d) { F.items.push(...d.items); drawFollow(head); } } }, "حمّل كمان"));
+}
+const stCls = (s) => (s === "رد بشري" || s === "رد عام" ? "ok" : s === "تعذّر الوصول" ? "bad" : s === "رد آلي" ? "info" : "");
+
+/* ---------- entity sheet ---------- */
+const LBL = { category: "التصنيف", type: "النوع", site: "الموقع", social: "السوشيال", channel: "قناة التواصل", channel_kind: "نوع القناة", channel_src: "مصدر القناة",
+  contact_person: "الشخص المسؤول", signal: "الإشارة", signal_src: "مصدر الإشارة", evidence: "الدليل", idea: "الفكرة", film_place: "مكان التصوير",
+  subject: "عنوان الإيميل", first_line: "أول سطر", email_body: "نص الإيميل", email_lang: "لغة الإيميل", notes: "ملاحظات", reviewer_note: "ملاحظة المراجع",
+  reply: "آخر رد / حالة", last_contact: "آخر تواصل", gmail_thread: "محادثة Gmail", gmail_draft: "مسودة Gmail", body_review: "مراجعة النص", body_review_note: "ملاحظة مراجع النص",
+  body_by: "كاتب النص", body_reviewer: "مراجع النص", f_fit: "الملاءمة", f_reach: "الوصول", f_arab: "الجمهور العربي", f_ease: "سهولة التنفيذ", f_timing: "التوقيت", f_creator: "شغل مع صناع محتوى", f_bonus: "بونص" };
+const kv = (doc, k) => (doc[k] == null || doc[k] === "" ? null : h("div", { class: "kv" }, h("div", { class: "k" }, LBL[k] || k), h("div", { class: "v" }, linkify(doc[k]))));
+const sec = (title, ...kids) => { const k = kids.flat().filter(Boolean); return k.length ? h("div", { class: "sec" }, h("h3", null, title), k) : null; };
+function evText(ev) {
+  const d = ev.data || {};
+  if (ev.kind === "decision") return d.what === "decision_undone" ? "رجوع في القرار" : "قرار: " + ((DEC[d.decision] || [d.decision])[0]) + (d.note ? " — " + d.note : "");
+  if (d.what === "recommendation") return "ترشيح: " + ((DEC[d.recommendation] || [d.recommendation])[0]) + " — " + (d.reason || "");
+  if (d.what === "note") return "ملاحظة: " + (d.text || "");
+  if (d.what === "marked_sent") return "اتسجّل إنه اتبعت (" + (d.sent_at || "") + ")";
+  if (d.changes) return "تعديل: " + Object.keys(d.changes).map((k) => LBL[k] || k).join("، ");
+  return d.what || ev.kind;
+}
+async function openEntity(id) {
+  const body = h("div", null, spinner());
+  const ttl = h("div", { class: "ttl" }, "…");
+  let dirty = false;
+  const close = () => { sh.remove(); document.body.style.overflow = ""; if (dirty) { D.key = ""; refreshHome(); go(S.tab, true); } };
+  const sh = h("div", { class: "sheet" }, h("div", { class: "in" }, h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, "→"), ttl), body));
+  document.body.append(sh); document.body.style.overflow = "hidden";
+  const load = async () => {
+    const x = await run(call("entity", { id })); if (!x) { mount(body, empty("⚠️", "ما قدرتش أفتح الجهة")); return; }
+    const e = x.e, doc = x.doc, dc = x.decision; ttl.textContent = e.name;
+    const sent = e.level === "مُرسل";
+    const decide = async (dec, note) => { if (await doDecide(e, dec, note, true)) { dirty = true; load(); } };
+    const noteTa = h("textarea", { placeholder: "اكتب ملاحظة على الجهة دي…" });
+    const stSel = h("select", null, ["أُرسل — لا رد", "رد آلي", "رد عام", "رد بشري", "تعذّر الوصول"].map((s) => h("option", { value: s, selected: s === e.status }, s)));
+    mount(body, 
+      h("div", { style: "display:flex;gap:10px;align-items:flex-start" },
+        h("div", { style: "flex:1;min-width:0" }, h("p", { class: "big" }, e.name),
+          e.domain && h("a", { class: "dom ltr", href: "https://" + e.domain, target: "_blank", rel: "noopener noreferrer" }, e.domain)),
+        h("div", { class: "score" }, e.score == null ? "–" : e.score)),
+      h("div", { class: "chips" },
+        h("span", { class: "chip " + (sent ? "info" : e.ready ? "ok" : "") }, sent ? "اتبعت · " + e.status : e.ready ? "جاهزة ومتراجعة ✓" : "المستوى " + e.level + (e.review ? " · " + e.review : "")),
+        dc && h("span", { class: "chip " + DEC[dc.decision][1] }, "قرارك: " + DEC[dc.decision][0]),
+        e.source === "gpt" && h("span", { class: "chip warn" }, "مصدرها ChatGPT — مش متحقق منها")),
+      chipsFor(e),
+      doc.alert && h("div", { class: "box warn" }, h("b", null, "تنبيه"), linkify(doc.alert)),
+      dc && dc.note && h("div", { class: "box " + DEC[dc.decision][1] }, h("b", null, "ملاحظتك مع القرار"), dc.note),
+      x.recs.map(recBox),
+      /* actions */
+      !sent && e.ready && h("div", { class: "acts" },
+        h("button", { class: "btn bad", onclick: () => askNote2("reject") }, "ارفض"),
+        h("button", { class: "btn warn", onclick: () => askNote2("edit") }, "عدّل"),
+        h("button", { class: "btn ok", onclick: () => decide("approve", "") }, "وافق ✓")),
+      !sent && dc && h("button", { class: "btn wide sm", onclick: async () => { if (await run(call("undo_decide", { id }), "اترجع في القرار")) { dirty = true; load(); } } }, "ارجع في القرار"),
+      !sent && dc && dc.decision === "approve" && e.ready && h("button", { class: "btn wide", onclick: async () => {
+        if (!confirm("تأكيد: إنت بعتّ فعلًا لـ " + e.name + "؟\nده بيسجّل بس إنها اتبعتت، التطبيق مش بيبعت حاجة.")) return;
+        if (await run(call("mark_sent", { id, how: e.email_type || "" }), "اتسجّل إنها اتبعتت")) { dirty = true; load(); } } }, "سجّل إني بعتّ لها"),
+      sent && h("div", { class: "card", style: "margin-top:12px" }, h("div", { class: "k small mut" }, "حالة المراسلة"), stSel,
+        h("button", { class: "btn wide sm", onclick: async () => { if (stSel.value !== e.status && await run(call("set_status", { id, status: stSel.value }), "الحالة اتغيّرت")) { dirty = true; load(); } } }, "احفظ الحالة")),
+      sec("الفكرة", kv(doc, "idea"), kv(doc, "film_place")),
+      sec("ليه الجهة دي", kv(doc, "signal"), kv(doc, "signal_src"), kv(doc, "evidence"), kv(doc, "category"), kv(doc, "type")),
+      sec("التواصل", kv(doc, "channel"), kv(doc, "channel_kind"), kv(doc, "channel_src"), kv(doc, "contact_person"), kv(doc, "site"), kv(doc, "social"),
+        doc.channel && h("button", { class: "btn sm", onclick: () => copy(doc.channel) }, "انسخ القناة")),
+      sec("الإيميل", kv(doc, "email_lang"), kv(doc, "subject"), kv(doc, "first_line"),
+        doc.email_body ? [kv(doc, "email_body"), h("button", { class: "btn sm", onclick: () => copy(doc.email_body) }, "انسخ النص"), kv(doc, "body_review"), kv(doc, "body_review_note"), kv(doc, "body_by"), kv(doc, "body_reviewer")]
+          : h("div", { class: "box warn" }, "نص الإيميل لسه ما اتكتبش.")),
+      sec("المراسلة", kv(doc, "last_contact"), kv(doc, "reply"), kv(doc, "gmail_thread"), kv(doc, "gmail_draft")),
+      sec("الردود", x.replies.map((r) => h("div", { class: "ev" }, h("b", null, fmtDate(r.received_at) + " · " + (r.sender || "")), h("div", { class: "txt" }, r.summary)))),
+      sec("المراجعة", e.review && h("div", { class: "kv" }, h("div", { class: "k" }, "نتيجة المراجعة"), h("div", { class: "v" }, e.review + (e.reviewed_at ? " · " + fmtDate(e.reviewed_at) : ""))), kv(doc, "reviewer_note"), kv(doc, "notes")),
+      sec("عوامل الدرجة", h("div", { class: "chips" }, ["f_fit", "f_reach", "f_arab", "f_ease", "f_timing", "f_creator", "f_bonus"].map((k) => doc[k] != null && doc[k] !== "" ? h("span", { class: "chip" }, LBL[k] + ": " + doc[k]) : null))),
+      sec("ملاحظة جديدة", noteTa, h("button", { class: "btn wide sm", onclick: async () => { if (noteTa.value.trim() && await run(call("note", { id, text: noteTa.value.trim() }), "الملاحظة اتسجّلت")) load(); } }, "سجّل الملاحظة")),
+      sec("السجل", x.events.map((ev) => h("div", { class: "ev" }, h("span", { class: "mut" }, fmtDT(ev.at) + " · " + ev.actor + " · "), evText(ev))), !x.events.length && h("div", { class: "mut small" }, "مفيش تعديلات متسجلة")),
+      h("div", { class: "small mut center", style: "margin-top:16px" }, "رقم الجهة: " + e.id));
+    function askNote2(dec) {
+      const ta = h("textarea", { placeholder: dec === "edit" ? "إيه اللي محتاج يتعدّل؟ (اختياري)" : "سبب الرفض (اختياري)" });
+      const m = h("div", { class: "modal", onclick: (ev) => { if (ev.target === m) m.remove(); } }, h("div", { class: "m" },
+        h("h3", null, (dec === "edit" ? "محتاجة تعديل: " : "رفض: ") + e.name), ta,
+        h("button", { class: "btn wide " + (dec === "edit" ? "warn" : "bad"), onclick: () => { m.remove(); decide(dec, ta.value); } }, "سجّل"),
+        h("button", { class: "btn wide", onclick: () => m.remove() }, "إلغاء")));
+      document.body.append(m); ta.focus();
+    }
+  };
+  load();
+}
+
+/* ---------- search ---------- */
+function openSearch() {
+  const res = h("div", null, h("div", { class: "empty" }, "اكتب اسم الجهة أو الدومين"));
+  const inp = h("input", { type: "search", placeholder: "بحث في كل الجهات…", enterkeyhint: "search" });
+  const close = () => { sh.remove(); document.body.style.overflow = ""; };
+  let t, seq = 0;
+  const doit = async () => {
+    const q = inp.value.trim(); if (q.length < 2) return; const my = ++seq; mount(res, spinner());
+    const d = await run(call("list", { view: "all", q, limit: 30 })); if (!d || my !== seq) return;
+    mount(res, h("div", { class: "prog" }, h("span", null, d.total + " نتيجة")),
+      d.items.map((it) => entRow(it, (it.level === "مُرسل" ? "اتبعت · " + it.status : "مستوى " + it.level) + (it.domain ? " · " + it.domain : ""))),
+      !d.items.length && empty("🔎", "مفيش نتايج"));
+  };
+  inp.addEventListener("input", () => { clearTimeout(t); t = setTimeout(doit, 450); });
+  const sh = h("div", { class: "sheet", style: "z-index:15" }, h("div", { class: "in" },
+    h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, "→"), h("form", { style: "flex:1", onsubmit: (e) => { e.preventDefault(); clearTimeout(t); doit(); } }, inp)), res));
+  document.body.append(sh); document.body.style.overflow = "hidden"; inp.focus();
+}
+
+/* ---------- more ---------- */
+async function openMore() {
+  const body = h("div", null, spinner());
+  const close = () => { sh.remove(); document.body.style.overflow = ""; };
+  const sh = h("div", { class: "sheet", style: "z-index:15" }, h("div", { class: "in" },
+    h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, "→"), h("div", { class: "ttl" }, "الإعدادات والوكلاء")), body));
+  document.body.append(sh); document.body.style.overflow = "hidden";
+  const load = async () => {
+    const d = await run(call("agents")); if (!d) return;
+    const on = d.agent_can_decide === true;
+    mount(body, 
+      h("h2", null, "الوكلاء المتوصلين"),
+      d.agents.filter((a) => !a.revoked).map((a) => h("div", { class: "row" },
+        h("div", { class: "g" }, h("div", { class: "nm ltr" }, a.name), h("div", { class: "sb" }, a.last_used_at ? "آخر استخدام " + fmtDT(a.last_used_at) : "ما اتستخدمش لسه")),
+        h("button", { class: "btn sm bad", onclick: async () => { if (confirm("تقفل مفتاح " + a.name + "؟ الوكيل ده مش هيقدر يدخل تاني.") && await run(call("revoke_agent", { name: a.name }), "المفتاح اتقفل")) load(); } }, "اقفل"))),
+      !d.agents.some((a) => !a.revoked) && h("div", { class: "mut small" }, "مفيش وكلاء متوصلين"),
+      h("h2", null, "صلاحية القرار"),
+      h("div", { class: "card" }, h("div", { class: "sw" },
+        h("div", null, h("b", null, on ? "الوكيل مسموح له يقرر" : "القرار ليك إنت بس"), h("div", { class: "small mut" }, on ? "الوكلاء يقدروا يوافقوا ويرفضوا بدالك." : "الوكلاء بيرشّحوا بس، وإنت اللي بتقرر.")),
+        h("button", { class: "btn sm " + (on ? "bad" : ""), onclick: async () => {
+          if (!on && !confirm("متأكد؟ ده هيسمح للوكلاء يوافقوا ويرفضوا الجهات بدالك.")) return;
+          if (await run(call("set_agent_decide", { on: !on }), "اتغيّرت")) load(); } }, on ? "اقفل التفويض" : "فعّل التفويض"))),
+      h("h2", null, "الدخول"),
+      h("div", { class: "card small mut" }, "أجهزة داخلة دلوقتي: " + d.devices),
+      h("button", { class: "btn wide", onclick: async () => { if (await run(call("logout_all"), "اتقفلت باقي الأجهزة")) load(); } }, "اخرج من باقي الأجهزة"),
+      h("button", { class: "btn wide bad", onclick: async () => { await run(call("logout")); localStorage.removeItem("hw_tok"); S.tok = null; close(); renderLogin(); } }, "تسجيل الخروج"));
+  };
+  load();
+}
+
+/* ---------- boot ---------- */
+function boot() {
+  if (!S.tok || /setup=/.test(location.hash)) { renderLogin(); return; }
+  shell(); go("home");
+}
+boot();
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
