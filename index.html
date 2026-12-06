@@ -249,6 +249,10 @@ async function viewHome() {
       tile(d.approved, "وافقت ولسه ما اتبعتش", "مستنية نص ومسودة", false, () => { D.view = "approved"; go("decide", true); })),
     h("div", { class: "card small mut center" }, "اتبعت ", h("b", null, d.sent), " · ردّوا ", h("b", null, d.replied), " · تعذّر ", h("b", null, d.bounced),
       d.edit + d.rejected > 0 ? [" · تعديل ", h("b", null, d.edit), " · مرفوض ", h("b", null, d.rejected)] : null),
+    (d.requests_open > 0 || d.requests_done > 0) && h("button", { class: "row", onclick: openRequests },
+      h("div", { class: "g" }, h("div", { class: "nm" }, "طلبات التعديل للوكيل"),
+        h("div", { class: "sb" }, d.requests_open > 0 ? "قول للوكيل: «نفّذ طلبات التعديل»" : "اتنفّذت آخر 3 أيام: " + d.requests_done)),
+      d.requests_open > 0 ? h("span", { class: "chip warn" }, d.requests_open + " مستني") : h("span", { class: "chip ok" }, "اتنفّذت ✓")),
     h("h2", null, "المستني قرارك حسب المجال"),
     d.lanes.map((l) => h("button", { class: "row", onclick: () => { D.view = "need"; D.lane = l.lane; D.channel = null; go("decide", true); } },
       h("div", { class: "g" }, h("div", { class: "nm" }, l.lane)), h("div", { class: "cnt" }, l.n))),
@@ -452,6 +456,20 @@ async function openEntity(id) {
   const load = async () => {
     const x = await run(call("entity", { id })); if (!x) { mount(body, empty("⚠️", "ما قدرتش أفتح الجهة")); return; }
     const e = x.e, doc = x.doc, dc = x.decision; ttl.textContent = e.name;
+    const reqs = (await run(call("requests", { entity_id: id }))) || [];
+    const needTr = !!e.lang && e.lang !== "ar" && e.lang !== "ar-eg";
+    const txt = (k) => (doc[k] ? [kv(doc, k), needTr && (doc[k + "_ar"]
+      ? h("div", { class: "box info" }, h("b", null, "الترجمة بالعربي (حرفية) — " + (doc.tr_review === "اتراجعت ✓" ? "اتراجعت ✓" : "لسه ما اتراجعتش من وكيل تاني")), h("div", { class: "txt" }, doc[k + "_ar"]))
+      : h("div", { class: "box warn" }, "مفيش ترجمة عربي للنص ده لسه."))] : null);
+    const askEdit = () => {
+      const ta = h("textarea", { placeholder: "مثال: شيل جملة اللايف، وخلّي السعر 800 دولار، والرسالة أقصر." });
+      const m = h("div", { class: "modal", onclick: (ev) => { if (ev.target === m) m.remove(); } }, h("div", { class: "m" },
+        h("h3", null, "اطلب تعديل: " + e.name), h("div", { class: "small mut", style: "margin-bottom:8px" }, "اكتب بالعربي عادي. الطلب بيتحفظ، وبعدها قول للوكيل: «نفّذ طلبات التعديل»."), ta,
+        h("button", { class: "btn wide acc", onclick: async () => { const t = ta.value.trim(); if (!t) return; m.remove();
+          if (await run(call("request_add", { id, text: t }))) { toast("اتسجّل. قول للوكيل: «نفّذ طلبات التعديل»"); refreshHome(); load(); } } }, "سجّل الطلب"),
+        h("button", { class: "btn wide", onclick: () => m.remove() }, "إلغاء")));
+      document.body.append(m); ta.focus();
+    };
     const sent = e.level === "مُرسل";
     const decide = async (dec, note) => { if (await doDecide(e, dec, note, true)) { dirty = true; load(); } };
     const noteTa = h("textarea", { placeholder: "اكتب ملاحظة على الجهة دي…" });
@@ -484,9 +502,14 @@ async function openEntity(id) {
       sec("ليه الجهة دي", kv(doc, "signal"), kv(doc, "signal_src"), kv(doc, "evidence"), kv(doc, "category"), kv(doc, "type")),
       sec("التواصل", kv(doc, "channel"), kv(doc, "channel_kind"), kv(doc, "channel_src"), kv(doc, "contact_person"), kv(doc, "site"), kv(doc, "social"),
         doc.channel && h("button", { class: "btn sm", onclick: () => copy(doc.channel) }, "انسخ القناة")),
-      sec("الإيميل", kv(doc, "email_lang"), kv(doc, "subject"), kv(doc, "first_line"),
-        doc.email_body ? [kv(doc, "email_body"), h("button", { class: "btn sm", onclick: () => copy(doc.email_body) }, "انسخ النص"), kv(doc, "body_review"), kv(doc, "body_review_note"), kv(doc, "body_by"), kv(doc, "body_reviewer")]
-          : h("div", { class: "box warn" }, "نص الإيميل لسه ما اتكتبش.")),
+      sec("الإيميل", kv(doc, "email_lang"),
+        doc.edit_review === "لسه" && h("div", { class: "box warn" }, "فيه تعديل على النص لسه ما اتراجعش من وكيل تاني."),
+        doc.edit_review === "محتاج تعديل" && h("div", { class: "box bad" }, h("b", null, "مراجع التعديل: محتاج تعديل"), doc.edit_review_note || ""),
+        txt("subject"), txt("first_line"),
+        doc.email_body ? [txt("email_body"), h("button", { class: "btn sm", onclick: () => copy(doc.email_body) }, "انسخ النص"), kv(doc, "body_review"), kv(doc, "body_review_note"), kv(doc, "body_by"), kv(doc, "body_reviewer")]
+          : h("div", { class: "box warn" }, "نص الإيميل لسه ما اتكتبش."),
+        !sent && h("button", { class: "btn wide acc", onclick: askEdit }, "✍️ اطلب تعديل من الوكيل")),
+      sec("طلباتك للوكيل", reqs.map(reqCard(load))),
       sec("المراسلة", kv(doc, "last_contact"), kv(doc, "reply"), kv(doc, "gmail_thread"), kv(doc, "gmail_draft")),
       sec("الردود", x.replies.map((r) => h("div", { class: "ev" }, h("b", null, fmtDate(r.received_at) + " · " + (r.sender || "")), h("div", { class: "txt" }, r.summary)))),
       sec("المراجعة", e.review && h("div", { class: "kv" }, h("div", { class: "k" }, "نتيجة المراجعة"), h("div", { class: "v" }, e.review + (e.reviewed_at ? " · " + fmtDate(e.reviewed_at) : ""))), kv(doc, "reviewer_note"), kv(doc, "notes")),
@@ -502,6 +525,34 @@ async function openEntity(id) {
         h("button", { class: "btn wide", onclick: () => m.remove() }, "إلغاء")));
       document.body.append(m); ta.focus();
     }
+  };
+  load();
+}
+
+/* ---------- edit requests ---------- */
+const RQ = { open: ["مستني الوكيل", "warn"], done: ["اتنفّذ ✓", "ok"], cancelled: ["اتلغى", ""] };
+const reqCard = (refresh, withName) => (q) => h("div", { class: "card" },
+  h("div", { style: "display:flex;justify-content:space-between;gap:8px;align-items:baseline" },
+    h("span", { class: "chip " + RQ[q.status][1] }, RQ[q.status][0]), h("span", { class: "small mut" }, fmtDT(q.created_at))),
+  withName && h("button", { class: "link", onclick: () => openEntity(q.entity_id) }, q.entity_name + " ←"),
+  h("div", { class: "kv" }, h("div", { class: "k" }, "طلبك"), h("div", { class: "v" }, q.text)),
+  q.answer && h("div", { class: "box info" }, h("b", null, "رد الوكيل (" + (q.done_by || "") + ")"), h("div", { class: "txt" }, q.answer)),
+  q.new && Object.keys(q.new).filter((k) => !/_ar$/.test(k)).map((k) => h("div", { class: "kv" }, h("div", { class: "k" }, (LBL[k] || k) + " — قبل وبعد"),
+    h("div", { class: "v mut", style: "text-decoration:line-through" }, (q.old && q.old[k]) || "(فاضي)"), h("div", { class: "v" }, q.new[k]),
+    q.new[k + "_ar"] && h("div", { class: "box info" }, h("b", null, "الترجمة بالعربي"), h("div", { class: "txt" }, q.new[k + "_ar"])))),
+  q.status === "open" && h("button", { class: "btn sm", onclick: async () => { if (await run(call("request_cancel", { request_id: q.id }), "الطلب اتلغى")) { refreshHome(); refresh(); } } }, "الغي الطلب"));
+async function openRequests() {
+  const body = h("div", null, spinner());
+  const close = () => { sh.remove(); document.body.style.overflow = ""; };
+  const sh = h("div", { class: "sheet", style: "z-index:15" }, h("div", { class: "in" },
+    h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, "→"), h("div", { class: "ttl" }, "طلبات التعديل للوكيل")), body));
+  document.body.append(sh); document.body.style.overflow = "hidden";
+  const load = async () => {
+    const list = await run(call("requests", {})); if (!list) return;
+    const open = list.filter((q) => q.status === "open"), rest = list.filter((q) => q.status !== "open");
+    mount(body, h("div", { class: "box info" }, "عشان الطلبات تتنفّذ: افتح الوكيل (Claude Code مثلًا) وقوله «نفّذ طلبات التعديل». هيلاقيها كلها جاهزة قدامه."),
+      h("h2", null, "مستنية الوكيل (" + open.length + ")"), open.map(reqCard(load, true)), !open.length && h("div", { class: "mut small" }, "مفيش طلبات مفتوحة"),
+      rest.length > 0 && h("h2", null, "اللي فات"), rest.map(reqCard(load, true)));
   };
   load();
 }
