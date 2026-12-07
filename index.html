@@ -154,6 +154,9 @@ nav.tabs .dot.hot{background:#E8A33D;color:#2B1B00}
 .todo.zero{opacity:.55}
 .stat{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
 .ct+.stat{border-top:0}
+.step{margin:4px 0 12px} .step .r{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.keys{display:none}
+kbd{background:var(--card);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font:inherit;font-size:12px}
 .sbars{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:10px}
 .sbar .r{display:flex;justify-content:space-between;font-size:12.5px;gap:8px}
 .meter{height:7px;background:var(--bg);border-radius:7px;overflow:hidden;margin-top:3px;border:1px solid var(--line)}
@@ -199,6 +202,7 @@ details.msg[open]>summary{margin-bottom:6px}
   .pair>.box{order:-1;margin:10px 0}
   .pair>.kv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
   .sbars{grid-template-columns:1fr 1fr 1fr}
+  .keys{display:block;font-size:12.5px;color:var(--mut);padding:8px 0}
   .modal{align-items:center}
   .modal .m{border-radius:20px;max-width:520px}
   #toast{bottom:24px}
@@ -252,7 +256,12 @@ const EMO = { "🎉": "check", "📭": "mail", "🔎": "find", "⚠️": "alert"
 const AGN = { "chatgpt-cloud": "اسماعيل", "claude-code": "المشرف", codex: "Codex", zcode: "ZCode", antigravity: "Antigravity", hermes: "Hermes", system: "النظام", hamdy: "حمدي" };
 const ag = (n) => (n ? AGN[n] || n : "");
 const scCls = (n) => (n == null ? "" : n >= 70 ? " hi" : n >= 50 ? " mid" : " lo");
-const ENT = { close: null };
+const ENT = { close: null, id: null, act: null };
+function stepEntity(dir) {
+  const rows = [...document.querySelectorAll("main .row[data-id]")], i = rows.findIndex((r) => r.dataset.id === ENT.id);
+  const n = rows[i + dir]; if (i < 0 || !n) return false;
+  n.scrollIntoView({ block: "nearest" }); openEntity(n.dataset.id); return true;
+}
 function markSel(id) {
   document.querySelectorAll(".row.sel").forEach((x) => x.classList.remove("sel"));
   if (id) { const el = document.querySelector('main .row[data-id="' + id + '"]'); if (el) el.classList.add("sel"); }
@@ -402,6 +411,8 @@ async function viewHome() {
     [d.unsure_new || 0, "n-blu", "رسالة مش واضح هي إيه", "النظام مش متأكد إنها عرض", "صنّفهم", () => go("offers")],
     [d.approved, "n-blu", "وافقت عليها ولسه ما اتبعتتش", "مستنية نص ومسودة", "افتحهم", () => { D.view = "approved"; go("decide", true); }]
   ].sort((a, b) => (b[0] > 0) - (a[0] > 0));
+  const step = (l, a, b) => h("div", { class: "step" }, h("div", { class: "r" }, h("span", null, l), h("b", null, (a || 0) + " من " + (b || 0))),
+    h("div", { class: "meter" }, h("i", { class: "hi", style: "width:" + (b ? Math.min(100, Math.round((a || 0) * 100 / b)) : 0) + "%" })));
   const stat = (l, v) => h("div", { class: "stat" }, h("span", null, l), h("b", null, v));
   mount($main,
     h("div", { class: "hello" }, "أهلًا يا حمدي"),
@@ -409,8 +420,11 @@ async function viewHome() {
     h("div", { class: "hcols" },
       h("div", { class: "card" }, h("h3", { class: "ct" }, "المطلوب منك دلوقتي"), todos.map((t) => todo(...t))),
       h("div", null,
-        h("div", { class: "card" }, h("h3", { class: "ct" }, "المراسلات لحد دلوقتي"),
-          stat("رسايل اتبعتت", d.sent), stat("ردّوا علينا", d.replied), stat("تعذّر الوصول", d.bounced),
+        h("div", { class: "card" }, h("h3", { class: "ct" }, "الشغل وصل لفين"),
+          d.progress && step("جهات اتقيّمت بالنظام الجديد", d.progress.scored, d.progress.pool),
+          d.progress && step("رسايل مكتوبة ومتراجعة", d.progress.body_ok, d.progress.scored),
+          step("ردّوا علينا من اللي اتبعت لهم", d.replied, d.sent),
+          stat("رسايل اتبعتت", d.sent), stat("تعذّر الوصول", d.bounced),
           d.edit + d.rejected > 0 && stat("محتاجة تعديل / مرفوضة", d.edit + " / " + d.rejected)),
         (d.requests_open > 0 || d.requests_done > 0) && h("button", { class: "row", onclick: openRequests },
           h("div", { class: "g" }, h("div", { class: "nm" }, "طلبات التعديل للوكيل"),
@@ -791,9 +805,13 @@ async function openEntity(id) {
   const ttl = h("div", { class: "ttl" }, "…");
   let dirty = false;
   if (ENT.close) ENT.close();
-  const close = () => { sh.remove(); ENT.close = null; document.body.classList.remove("has-ent"); document.body.style.overflow = ""; markSel(null); if (dirty) { D.key = ""; refreshHome(); go(S.tab, true); } };
+  const close = () => { sh.remove(); ENT.close = null; ENT.id = null; ENT.act = null; document.body.classList.remove("has-ent"); document.body.style.overflow = ""; markSel(null); if (dirty) { D.key = ""; refreshHome(); go(S.tab, true); } };
   const sh = h("div", { class: "sheet ent" }, h("div", { class: "in" }, h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, ic("back")), ttl), body));
-  document.body.append(sh); document.body.classList.add("has-ent"); ENT.close = close; markSel(id);
+  document.body.append(sh); document.body.classList.add("has-ent"); ENT.close = close; ENT.id = id; ENT.act = null; markSel(id);
+  let tx = 0, ty = 0;
+  sh.addEventListener("touchstart", (ev) => { tx = ev.touches[0].clientX; ty = ev.touches[0].clientY; }, { passive: true });
+  sh.addEventListener("touchend", (ev) => { const dx = ev.changedTouches[0].clientX - tx, dy = ev.changedTouches[0].clientY - ty;
+    if (!isDesk() && Math.abs(dx) > 80 && Math.abs(dy) < 40 && !document.querySelector(".modal") && !stepEntity(dx > 0 ? 1 : -1)) toast(dx > 0 ? "دي آخر جهة في القايمة" : "دي أول جهة في القايمة"); }, { passive: true });
   if (!isDesk()) document.body.style.overflow = "hidden";
   const load = async () => {
     const x = await run(call("entity", { id })); if (!x) { mount(body, empty("⚠️", "ما قدرتش أفتح الجهة")); return; }
@@ -871,10 +889,12 @@ async function openEntity(id) {
         sec("السجل", x.events.map((ev) => h("div", { class: "ev" }, h("span", { class: "mut" }, fmtDT(ev.at) + " · " + ag(ev.actor) + " · "), evText(ev))), !x.events.length && h("div", { class: "mut small" }, "مفيش تعديلات متسجلة")),
         h("div", { class: "small mut center", style: "margin-top:16px" }, "رقم الجهة: " + e.id)),
       h("div", { class: "padend" }),
+      h("div", { class: "keys" }, "اختصارات: ", h("kbd", null, "↑"), " ", h("kbd", null, "↓"), " للتنقل بين الجهات", !sent && e.ready && [" · ", h("kbd", null, "و"), " وافق · ", h("kbd", null, "ت"), " عدّل · ", h("kbd", null, "ر"), " ارفض"], " · ", h("kbd", null, "Esc"), " قفل"),
       !sent && e.ready && h("div", { class: "acts dock" },
         h("button", { class: "btn bad", onclick: () => askNote2("reject") }, "ارفض"),
         h("button", { class: "btn warn", onclick: () => askNote2("edit") }, "عدّل"),
         h("button", { class: "btn ok", onclick: () => decide("approve", "") }, "وافق ✓")));
+    ENT.act = !sent && e.ready && ENT.id === id ? { approve: () => decide("approve", ""), edit: () => askNote2("edit"), reject: () => askNote2("reject") } : null;
     function askNote2(dec) {
       const ta = h("textarea", { placeholder: dec === "edit" ? "إيه اللي محتاج يتعدّل؟ (اختياري)" : "سبب الرفض (اختياري)" });
       const m = h("div", { class: "modal", onclick: (ev) => { if (ev.target === m) m.remove(); } }, h("div", { class: "m" },
@@ -967,10 +987,11 @@ async function openMore() {
 document.addEventListener("keydown", (ev) => {
   if (!ENT.close || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName || "") || document.querySelector(".modal")) return;
   if (ev.key === "Escape") { ENT.close(); return; }
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const k = { "و": "approve", "ت": "edit", "ر": "reject" }[ev.key];
+  if (k && ENT.act) { ev.preventDefault(); ENT.act[k](); return; }
   if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
-  const rows = [...document.querySelectorAll("main .row[data-id]")], i = rows.findIndex((r) => r.classList.contains("sel"));
-  const n = rows[i + (ev.key === "ArrowDown" ? 1 : -1)]; if (i < 0 || !n) return;
-  ev.preventDefault(); n.scrollIntoView({ block: "nearest" }); openEntity(n.dataset.id);
+  if (stepEntity(ev.key === "ArrowDown" ? 1 : -1)) ev.preventDefault();
 });
 
 /* ---------- boot ---------- */
