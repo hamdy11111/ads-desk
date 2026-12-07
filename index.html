@@ -372,9 +372,18 @@ function msgCard(r, refresh) {
       offer && r.entity_name && h("span", { class: "chip" }, "موجودة عندك: " + r.entity_name)),
     r.sender && h("div", { class: "small mut ltr" }, r.sender),
     r.subject && h("div", { class: "small mut txt" }, r.subject),
-    r.risk && h("div", { class: "box bad" }, h("b", null, "⚠️ تحذير: ممكن يكون نصب"), r.risk),
-    r.asks && h("div", { class: "kv" }, h("div", { class: "k" }, "طالبين إيه"), h("div", { class: "v" }, linkify(r.asks))),
-    h("div", { class: "kv" }, h("div", { class: "k" }, offer ? "ملخص الرسالة" : "ملخص الرد"), h("div", { class: "v" }, linkify(r.summary))),
+    r.risk && h("div", { class: "box " + (r.kind === "unsure" ? "warn" : "bad") }, h("b", null, r.kind === "unsure" ? "ليه الوكيل مش متأكد" : "⚠️ تحذير: ممكن يكون نصب"), h("div", { class: "txt" }, r.risk)),
+    r.kind === "unsure" && h("div", { class: "small mut" }, "ما تفتحش أي رابط أو ملف من الرسالة دي قبل ما نتأكد من المرسل."),
+    r.asks && h("div", { class: "kv" }, h("div", { class: "k" }, "طالبين إيه"), h("div", { class: "v" }, offer ? r.asks : linkify(r.asks))),
+    h("div", { class: "kv" }, h("div", { class: "k" }, offer ? "ملخص الرسالة" : "ملخص الرد"), h("div", { class: "v" }, offer ? r.summary : linkify(r.summary))),
+    r.opinion && h("div", { class: "box info" }, h("b", null, "رأي الوكيل"), h("div", { class: "txt" }, r.opinion)),
+    r.sender_check && h("div", { class: "kv" }, h("div", { class: "k" }, "اتأكد من المرسل إزاي"), h("div", { class: "v" }, r.sender_check)),
+    r.body && h("details", { class: "card", style: "margin:8px 0;padding:10px 12px" },
+      h("summary", { style: "cursor:pointer;font-weight:600" }, "نص الرسالة" + (r.body_ar ? " (مترجم للعربي)" : "")),
+      r.body_ar && h("div", { class: "txt", style: "margin-top:8px" }, r.body_ar),
+      r.body_ar && h("div", { class: "small mut", style: "margin:10px 0 4px" }, "النص الأصلي (" + (LANG[r.body_lang] || r.body_lang || "لغة تانية") + "):"),
+      h("div", { class: "txt " + (r.body_ar ? "small mut ltr" : ""), style: r.body_ar ? "" : "margin-top:8px" }, r.body),
+      h("div", { class: "small mut", style: "margin-top:8px" }, "الروابط هنا مكتوبة كنص ومش بتتفتح بالضغط، عشان الأمان.")),
     r.suggested_reply && h("div", { class: "box info" }, h("b", null, "رد مقترح (مسودة للمراجعة، مش مبعوت)"), h("div", { class: "txt" }, r.suggested_reply),
       h("button", { class: "btn sm", style: "margin-top:8px", onclick: () => copy(r.suggested_reply) }, "انسخ")),
     h("div", { style: "display:flex;gap:8px;margin-top:10px" },
@@ -404,7 +413,39 @@ function drawOffers(head, all) {
     offers.map((r) => msgCard(r, viewOffers)),
     !offers.length && empty("📥", O.status === "new" ? "مفيش عروض جديدة" : "مفيش عروض"),
     unsure.length > 0 && h("h2", null, "مش متأكد منهم (" + unsure.length + ")"),
-    unsure.map((r) => msgCard(r, viewOffers)));
+    unsure.map((r) => msgCard(r, viewOffers)),
+    mailFooter());
+}
+function mailFooter() {
+  const hm = S.home || {}, lc = hm.mail_last_check, b30 = hm.blocked_30d || 0, bt = hm.blocked_total || 0;
+  return h("div", { style: "margin-top:16px" },
+    h("button", { class: "row", onclick: openBlocked },
+      h("div", { class: "g" }, h("div", { class: "nm" }, "🛡️ رسايل نصب اتحجبت"),
+        h("div", { class: "sb" }, bt > 0 ? "الوكيل حكم إنها نصب مؤكد، فما ظهرتش لك. الإجمالي " + bt : "مفيش رسايل محجوبة لحد دلوقتي")),
+      h("div", { class: "cnt" }, b30), h("span", { class: "small mut" }, "آخر 30 يوم")),
+    h("div", { class: "card small mut" },
+      lc ? ["آخر فحص للبريد: ", h("b", null, fmtDT(lc.at)), " · بص على ", h("b", null, lc.scanned), " محادثة · عروض ", h("b", null, lc.offers), " · مش متأكد ", h("b", null, lc.unsure), " · ردود ", h("b", null, lc.replies), " · محجوب ", h("b", null, lc.blocked)]
+         : "البريد ما اتفحصش لسه.",
+      h("div", { style: "margin-top:6px" }, "عشان تحدّث: افتح أي وكيل مربوط بالبريد وقوله «هات الجديد من البريد».")));
+}
+const SIGNS = { credentials: "طلب باسورد أو كود", malware: "ملف أو برنامج للتحميل", impersonation: "انتحال اسم شركة", money: "طلب فلوس أو رسوم", threat: "تهديد بقفل القناة", phishing_link: "رابط دخول مزيف" };
+async function openBlocked() {
+  const body = h("div", null, spinner());
+  const close = () => { sh.remove(); document.body.style.overflow = ""; };
+  const sh = h("div", { class: "sheet", style: "z-index:15" }, h("div", { class: "in" },
+    h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, "→"), h("div", { class: "ttl" }, "رسايل نصب اتحجبت")), body));
+  document.body.append(sh); document.body.style.overflow = "hidden";
+  const d = await run(call("blocked")); if (!d) { mount(body, empty("⚠️", "ما قدرتش أفتح السجل")); return; }
+  mount(body,
+    h("div", { class: "box info" }, "دي رسايل الوكيل اتأكد إنها نصب، فما وصلتكش. مفيش هنا نص الرسالة ولا روابطها، بس مين بعت وليه اتحجبت. السجل ده للتأكد بس لو استنيت رسالة وما وصلتش."),
+    h("div", { class: "card small mut center" }, "آخر 30 يوم ", h("b", null, d.d30), " · الإجمالي ", h("b", null, d.total)),
+    d.items.map((b) => h("div", { class: "card" },
+      h("div", { style: "display:flex;justify-content:space-between;gap:8px;align-items:baseline" },
+        h("b", { class: "ltr" }, (b.sender || "").slice(0, 60)), h("span", { class: "small mut" }, fmtDate(b.received_at || b.created_at))),
+      b.claims && h("div", { class: "small mut" }, "بيدّعي إنه: " + b.claims),
+      h("div", { class: "chips" }, (b.signs || []).map((s) => h("span", { class: "chip bad" }, SIGNS[s] || s))),
+      h("div", { class: "txt small" }, b.reason))),
+    !d.items.length && empty("🛡️", "مفيش رسايل محجوبة"));
 }
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast("اتنسخ"); } catch (e) { toast("ما قدرتش أنسخ"); } }
 
