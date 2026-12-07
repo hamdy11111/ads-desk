@@ -373,11 +373,24 @@ function entRow(it, sub) {
 
 /* ---------- replies (answers to mail Hamdy sent) + inbound offers (from parties he never contacted) ---------- */
 const R = { status: "new" }, O = { status: "new" };
+function bump(k, d) { if (S.home && k) { S.home[k] = Math.max(0, (S.home[k] || 0) + d); drawNav(); } }
+function swapCard(r, refresh) { const old = r._el, n = msgCard(r, refresh); if (old && old.isConnected) old.replaceWith(n); }
+function goneCard(r) { const el = r._el; if (!el || !el.isConnected) return; el.style.transition = "opacity .2s"; el.style.opacity = "0"; setTimeout(() => el.remove(), 200); }
+const NEWKEY = { reply: "replies_new", offer: "offers_new", agency: "agency_new", unsure: "unsure_new" };
+function setReplyStatus(r, now, refresh, quiet) {
+  const was = r.status, offer = r.kind === "offer" || r.kind === "unsure" || r.kind === "agency", st = offer ? O : R, key = NEWKEY[r.kind || "reply"];
+  if (was === now) return;
+  r.status = now; bump(key, now === "new" ? 1 : -1);
+  if (st.status === "new" && now === "done") goneCard(r); else swapCard(r, refresh);
+  if (!quiet) toast(now === "done" ? "اتعلّم إنه خلص" : "رجع جديد", now === "done" ? "تراجع" : null, now === "done" ? () => { call("reply_status", { id: r.id, status: "new" }).then(() => { r.status = "new"; refreshHome(); refresh(); }).catch((e) => toast(e.message)); } : null);
+  call("reply_status", { id: r.id, status: now }).then(() => { refreshHome(); })
+    .catch((e) => { r.status = was; bump(key, now === "new" ? -1 : 1); toast("ما اتسجلش: " + e.message); refresh(); });
+}
 function msgCard(r, refresh) {
   const offer = r.kind === "offer" || r.kind === "unsure" || r.kind === "agency";
   const outside = !offer && !r.entity_id;
   const who = (r.sender || "").replace(/\s*<.*>\s*$/, "").replace(/\s*\(.*\)\s*$/, "");
-  return h("div", { class: "card" },
+  return r._el = h("div", { class: "card" },
     h("div", { style: "display:flex;justify-content:space-between;gap:8px;align-items:baseline" },
       h("b", null, r.kind === "agency" && r.brand ? r.brand : offer ? who || "مرسل مش معروف" : r.entity_name || who || "جهة مش معروفة"), h("span", { class: "small mut" }, fmtDate(r.received_at))),
     h("div", { class: "chips" },
@@ -402,17 +415,25 @@ function msgCard(r, refresh) {
     r.suggested_reply && draftBox(r, refresh),
     h("div", { style: "display:flex;gap:8px;margin-top:10px" },
       r.entity_id && h("button", { class: "btn sm", onclick: () => openEntity(r.entity_id) }, "افتح الجهة"),
-      h("button", { class: "btn sm " + (r.status === "new" ? "acc" : ""), onclick: async () => {
-        if (await run(call("reply_status", { id: r.id, status: r.status === "new" ? "done" : "new" }), r.status === "new" ? "اتعلّم إنه خلص" : "رجع جديد")) { await refreshHome(); refresh(); } } },
+      h("button", { class: "btn sm " + (r.status === "new" ? "acc" : ""), onclick: () => setReplyStatus(r, r.status === "new" ? "done" : "new", refresh) },
         r.status === "new" ? "خلّصته ✓" : "رجّعه جديد")));
 }
 function draftBox(r, refresh) {
   const notAr = !/[ء-ي]/.test(r.suggested_reply), q = r.send_req, open = q && q.status === "open", sent = q && q.status === "sent";
-  const ask = async () => {
+  const ask = () => {
     if (!confirm("الوكيل هيبعت الرد ده بالحرف زي ما هو مكتوب، رد على نفس المحادثة. موافق؟")) return;
-    if (await run(call("send_request_add", { reply_id: r.id }), "اتسجّل. قول للوكيل: «ابعت الردود المتوافق عليها»")) { await refreshHome(); refresh(); }
+    const prev = r.send_req;
+    r.send_req = { status: "open", stale: false }; bump("send_open", 1); swapCard(r, refresh);
+    toast("اتسجّل. قول للوكيل: «ابعت الردود المتوافق عليها»");
+    call("send_request_add", { reply_id: r.id }).then(() => { refreshHome(); })
+      .catch((e) => { r.send_req = prev; bump("send_open", -1); swapCard(r, refresh); toast("ما اتسجلش: " + e.message); });
   };
-  const cancel = async () => { if (await run(call("send_request_cancel", { reply_id: r.id }), "اتلغى طلب الإرسال")) { await refreshHome(); refresh(); } };
+  const cancel = () => {
+    const prev = r.send_req;
+    r.send_req = null; bump("send_open", -1); swapCard(r, refresh); toast("اتلغى طلب الإرسال");
+    call("send_request_cancel", { reply_id: r.id }).then(() => { refreshHome(); })
+      .catch((e) => { r.send_req = prev; bump("send_open", 1); swapCard(r, refresh); toast("ما اتلغاش: " + e.message); });
+  };
   return h("div", { class: "box info" },
     h("b", null, sent ? "الرد اللي اتبعت" : "رد مقترح (مسودة، مش مبعوت)"),
     notAr && r.suggested_reply_ar && h("div", { class: "txt" }, r.suggested_reply_ar),
@@ -425,7 +446,7 @@ function draftBox(r, refresh) {
       h("button", { class: "btn sm", onclick: () => copy(r.suggested_reply) }, "انسخ"),
       !sent && !open && !(notAr && !r.suggested_reply_ar) && r.gmail_thread && h("button", { class: "btn sm acc", onclick: ask }, "اطلب من الوكيل يبعت الرد ده"),
       open && h("button", { class: "btn sm", onclick: cancel }, "الغي طلب الإرسال"),
-      open && q.stale && h("button", { class: "btn sm acc", onclick: async () => { if (await run(call("send_request_cancel", { reply_id: r.id }))) ask(); } }, "وافق على المسودة الجديدة")));
+      open && q.stale && h("button", { class: "btn sm acc", onclick: async () => { if (await run(call("send_request_cancel", { reply_id: r.id }))) { r.send_req = null; bump("send_open", -1); ask(); } } }, "وافق على المسودة الجديدة")));
 }
 const segStatus = (st, fn) => h("div", { class: "seg" }, [["new", "جديدة"], ["all", "الكل"]].map(([v, l]) => h("button", { class: st.status === v ? "on" : "", onclick: () => { st.status = v; fn(); } }, l)));
 async function viewReplies() {
