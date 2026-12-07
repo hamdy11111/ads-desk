@@ -253,10 +253,21 @@ async function viewHome() {
       h("div", { class: "g" }, h("div", { class: "nm" }, "طلبات التعديل للوكيل"),
         h("div", { class: "sb" }, d.requests_open > 0 ? "قول للوكيل: «نفّذ طلبات التعديل»" : "اتنفّذت آخر 3 أيام: " + d.requests_done)),
       d.requests_open > 0 ? h("span", { class: "chip warn" }, d.requests_open + " مستني") : h("span", { class: "chip ok" }, "اتنفّذت ✓")),
+    sendRow(d),
     h("h2", null, "المستني قرارك حسب المجال"),
     d.lanes.map((l) => h("button", { class: "row", onclick: () => { D.view = "need"; D.lane = l.lane; D.channel = null; go("decide", true); } },
       h("div", { class: "g" }, h("div", { class: "nm" }, l.lane)), h("div", { class: "cnt" }, l.n))),
     !d.lanes.length && empty("🎉", "مفيش حاجة مستنية قرارك"));
+}
+
+function sendRow(d) {
+  const o = d.quota_outreach, n = d.send_open || 0; if (!o) return null;
+  return h("div", { class: "card small" },
+    h("div", { style: "display:flex;justify-content:space-between;gap:8px;align-items:center" },
+      h("b", null, "الإرسال"), n > 0 ? h("span", { class: "chip warn" }, n + " رد مستني الوكيل يبعته") : h("span", { class: "chip" }, "مفيش ردود مستنية إرسال")),
+    n > 0 && h("div", { style: "margin-top:6px" }, "قول للوكيل: «ابعت الردود المتوافق عليها»."),
+    h("div", { class: "mut", style: "margin-top:6px" }, "رسايل جديدة للجهات النهارده: ", h("b", null, o.used + " من " + o.limit),
+      " · بين كل رسالة والتانية " + o.gap_min + " دقايق · " + (o.open_now ? "وقت الإرسال مفتوح دلوقتي" : "وقت الإرسال مقفول دلوقتي (الاتنين للجمعة، " + o.hours[0] + " لـ " + o.hours[1] + " بتوقيت تركيا)")));
 }
 
 /* ---------- decide ---------- */
@@ -388,13 +399,33 @@ function msgCard(r, refresh) {
       r.body_ar && h("div", { class: "small mut", style: "margin:10px 0 4px" }, "النص الأصلي (" + (LANG[r.body_lang] || r.body_lang || "لغة تانية") + "):"),
       h("div", { class: "txt " + (r.body_ar ? "small mut ltr" : ""), style: r.body_ar ? "" : "margin-top:8px" }, r.body),
       h("div", { class: "small mut", style: "margin-top:8px" }, "الروابط هنا مكتوبة كنص ومش بتتفتح بالضغط، عشان الأمان.")),
-    r.suggested_reply && h("div", { class: "box info" }, h("b", null, "رد مقترح (مسودة للمراجعة، مش مبعوت)"), h("div", { class: "txt" }, r.suggested_reply),
-      h("button", { class: "btn sm", style: "margin-top:8px", onclick: () => copy(r.suggested_reply) }, "انسخ")),
+    r.suggested_reply && draftBox(r, refresh),
     h("div", { style: "display:flex;gap:8px;margin-top:10px" },
       r.entity_id && h("button", { class: "btn sm", onclick: () => openEntity(r.entity_id) }, "افتح الجهة"),
       h("button", { class: "btn sm " + (r.status === "new" ? "acc" : ""), onclick: async () => {
         if (await run(call("reply_status", { id: r.id, status: r.status === "new" ? "done" : "new" }), r.status === "new" ? "اتعلّم إنه خلص" : "رجع جديد")) { await refreshHome(); refresh(); } } },
         r.status === "new" ? "خلّصته ✓" : "رجّعه جديد")));
+}
+function draftBox(r, refresh) {
+  const notAr = !/[ء-ي]/.test(r.suggested_reply), q = r.send_req, open = q && q.status === "open", sent = q && q.status === "sent";
+  const ask = async () => {
+    if (!confirm("الوكيل هيبعت الرد ده بالحرف زي ما هو مكتوب، رد على نفس المحادثة. موافق؟")) return;
+    if (await run(call("send_request_add", { reply_id: r.id }), "اتسجّل. قول للوكيل: «ابعت الردود المتوافق عليها»")) { await refreshHome(); refresh(); }
+  };
+  const cancel = async () => { if (await run(call("send_request_cancel", { reply_id: r.id }), "اتلغى طلب الإرسال")) { await refreshHome(); refresh(); } };
+  return h("div", { class: "box info" },
+    h("b", null, sent ? "الرد اللي اتبعت" : "رد مقترح (مسودة، مش مبعوت)"),
+    notAr && r.suggested_reply_ar && h("div", { class: "txt" }, r.suggested_reply_ar),
+    notAr && r.suggested_reply_ar && h("div", { class: "small mut", style: "margin:8px 0 2px" }, "النص اللي هيتبعت فعلًا:"),
+    h("div", { class: "txt " + (notAr && r.suggested_reply_ar ? "small ltr" : "") }, r.suggested_reply),
+    notAr && !r.suggested_reply_ar && h("div", { class: "box warn", style: "margin-top:8px" }, "المسودة دي مش عربي ومالهاش ترجمة لسه. قول للوكيل: «ترجم مسودات الردود»."),
+    sent && h("div", { class: "chips", style: "margin-top:8px" }, h("span", { class: "chip ok" }, "اتبعت ✓ " + fmtDT(q.done_at))),
+    open && h("div", { class: "chips", style: "margin-top:8px" }, h("span", { class: "chip warn" }, q.stale ? "المسودة اتغيّرت بعد موافقتك: وافق تاني" : "مطلوب إرساله · مستني الوكيل")),
+    h("div", { style: "display:flex;gap:8px;margin-top:8px;flex-wrap:wrap" },
+      h("button", { class: "btn sm", onclick: () => copy(r.suggested_reply) }, "انسخ"),
+      !sent && !open && !(notAr && !r.suggested_reply_ar) && r.gmail_thread && h("button", { class: "btn sm acc", onclick: ask }, "اطلب من الوكيل يبعت الرد ده"),
+      open && h("button", { class: "btn sm", onclick: cancel }, "الغي طلب الإرسال"),
+      open && q.stale && h("button", { class: "btn sm acc", onclick: async () => { if (await run(call("send_request_cancel", { reply_id: r.id }))) ask(); } }, "وافق على المسودة الجديدة")));
 }
 const segStatus = (st, fn) => h("div", { class: "seg" }, [["new", "جديدة"], ["all", "الكل"]].map(([v, l]) => h("button", { class: st.status === v ? "on" : "", onclick: () => { st.status = v; fn(); } }, l)));
 async function viewReplies() {
