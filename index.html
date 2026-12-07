@@ -225,7 +225,7 @@ function shell() {
 }
 function drawNav() {
   const hm = S.home || {};
-  const badge = { decide: hm.need, replies: hm.replies_new, offers: (hm.offers_new || 0) + (hm.unsure_new || 0), follow: hm.due };
+  const badge = { decide: hm.need, replies: hm.replies_new, offers: (hm.offers_new || 0) + (hm.agency_new || 0) + (hm.unsure_new || 0), follow: hm.due };
   mount($nav, ...TABS.map(([id, ic, lb]) => h("button", { class: S.tab === id ? "on" : "", onclick: () => go(id) },
     h("span", { class: "i" }, ic), lb, (id !== "decide" && badge[id] > 0) && h("span", { class: "dot" }, badge[id]))));
 }
@@ -244,7 +244,7 @@ async function viewHome() {
     h("div", { class: "tiles" },
       tile(d.need, "مستني قرارك", d.need_rec > 0 ? d.need_rec + " عليهم ترشيح من الوكيل" : "جهات جاهزة ومتراجعة", true, () => { D.view = "need"; D.lane = null; D.channel = null; go("decide", true); }),
       tile(d.replies_new, "ردود جديدة", "على رسايل إنت بعتّها", true, () => go("replies")),
-      tile(d.offers_new || 0, "عروض واردة", (d.unsure_new > 0 ? d.unsure_new + " مش متأكد منهم · " : "") + "من طرف ما راسلتوش", true, () => go("offers")),
+      tile((d.offers_new || 0) + (d.agency_new || 0), "عروض واردة", (d.agency_new > 0 ? d.agency_new + " عن طريق وكالات · " : "") + (d.unsure_new > 0 ? d.unsure_new + " مش متأكد منهم · " : "") + "من طرف ما راسلتوش", true, () => go("offers")),
       tile(d.due, "متابعة مستحقة", "عدّى 7 أيام من غير رد", true, () => { F.view = "due"; go("follow", true); }),
       tile(d.approved, "وافقت ولسه ما اتبعتش", "مستنية نص ومسودة", false, () => { D.view = "approved"; go("decide", true); })),
     h("div", { class: "card small mut center" }, "اتبعت ", h("b", null, d.sent), " · ردّوا ", h("b", null, d.replied), " · تعذّر ", h("b", null, d.bounced),
@@ -363,16 +363,20 @@ function entRow(it, sub) {
 /* ---------- replies (answers to mail Hamdy sent) + inbound offers (from parties he never contacted) ---------- */
 const R = { status: "new" }, O = { status: "new" };
 function msgCard(r, refresh) {
-  const offer = r.kind === "offer" || r.kind === "unsure";
+  const offer = r.kind === "offer" || r.kind === "unsure" || r.kind === "agency";
+  const outside = !offer && !r.entity_id;
+  const who = (r.sender || "").replace(/\s*<.*>\s*$/, "").replace(/\s*\(.*\)\s*$/, "");
   return h("div", { class: "card" },
     h("div", { style: "display:flex;justify-content:space-between;gap:8px;align-items:baseline" },
-      h("b", null, offer ? (r.sender || "").replace(/\s*<.*>\s*$/, "") || "مرسل مش معروف" : r.entity_name || "جهة مش معروفة"), h("span", { class: "small mut" }, fmtDate(r.received_at))),
+      h("b", null, r.kind === "agency" && r.brand ? r.brand : offer ? who || "مرسل مش معروف" : r.entity_name || who || "جهة مش معروفة"), h("span", { class: "small mut" }, fmtDate(r.received_at))),
     h("div", { class: "chips" },
-      h("span", { class: "chip " + (r.kind === "offer" ? "ok" : r.kind === "unsure" ? "warn" : "info") }, r.kind === "offer" ? "عرض جديد — ما راسلتوش قبل كده" : r.kind === "unsure" ? "مش متأكد إنه عرض" : "رد على رسالتك"),
+      h("span", { class: "chip " + (r.kind === "offer" ? "ok" : r.kind === "unsure" ? "warn" : "info") }, r.kind === "offer" ? "عرض مباشر من البراند" : r.kind === "agency" ? "عرض عن طريق وكالة" : r.kind === "unsure" ? "مش متأكد إنه عرض" : "رد على رسالتك"),
+      outside && h("span", { class: "chip" }, "جهة برّه القايمة"),
+      r.kind === "agency" && r.agency && h("span", { class: "chip" }, "الوكالة: " + r.agency),
       offer && r.entity_name && h("span", { class: "chip" }, "موجودة عندك: " + r.entity_name)),
     r.sender && h("div", { class: "small mut ltr" }, r.sender),
     r.subject && h("div", { class: "small mut txt" }, r.subject),
-    r.risk && h("div", { class: "box " + (r.kind === "unsure" ? "warn" : "bad") }, h("b", null, r.kind === "unsure" ? "ليه الوكيل مش متأكد" : "⚠️ تحذير: ممكن يكون نصب"), h("div", { class: "txt" }, r.risk)),
+    r.risk && h("div", { class: "box " + (r.kind === "unsure" || r.kind === "agency" ? "warn" : "bad") }, h("b", null, r.kind === "unsure" ? "ليه الوكيل مش متأكد" : r.kind === "agency" ? "اللي الوكيل ما قدرش يتأكد منه" : "⚠️ تحذير: ممكن يكون نصب"), h("div", { class: "txt" }, r.risk)),
     r.kind === "unsure" && h("div", { class: "small mut" }, "ما تفتحش أي رابط أو ملف من الرسالة دي قبل ما نتأكد من المرسل."),
     r.asks && h("div", { class: "kv" }, h("div", { class: "k" }, "طالبين إيه"), h("div", { class: "v" }, offer ? r.asks : linkify(r.asks))),
     h("div", { class: "kv" }, h("div", { class: "k" }, offer ? "ملخص الرسالة" : "ملخص الرد"), h("div", { class: "v" }, offer ? r.summary : linkify(r.summary))),
@@ -398,7 +402,7 @@ async function viewReplies() {
   mount($main, head, spinner());
   const all = await run(call("replies", { status: R.status })); if (!all || S.tab !== "replies") return;
   const list = all.filter((r) => !r.kind || r.kind === "reply");
-  mount($main, head, h("div", { class: "small mut", style: "margin:0 2px 10px" }, "ردود على رسايل إنت بعتّها. العروض من أطراف جديدة في تبويب «عروض واردة»."),
+  mount($main, head, h("div", { class: "small mut", style: "margin:0 2px 10px" }, "ردود على رسايل إنت بعتّها، من جهات في القايمة أو برّاها. العروض من أطراف جديدة في تبويب «عروض واردة»."),
     list.map((r) => msgCard(r, viewReplies)), !list.length && empty("📭", R.status === "new" ? "مفيش ردود جديدة" : "مفيش ردود"));
 }
 async function viewOffers() {
@@ -408,10 +412,14 @@ async function viewOffers() {
   drawOffers(head, all);
 }
 function drawOffers(head, all) {
-  const offers = all.filter((r) => r.kind === "offer"), unsure = all.filter((r) => r.kind === "unsure");
+  const offers = all.filter((r) => r.kind === "offer"), agency = all.filter((r) => r.kind === "agency"), unsure = all.filter((r) => r.kind === "unsure");
   mount($main, head, h("div", { class: "small mut", style: "margin:0 2px 10px" }, "رسايل من أطراف إنت ما راسلتهمش وهم اللي بيعرضوا تعاون. مفيش هنا ردود على رسايلك."),
+    offers.length > 0 && h("h2", null, "عروض مباشرة من البراند (" + offers.length + ")"),
     offers.map((r) => msgCard(r, viewOffers)),
-    !offers.length && empty("📥", O.status === "new" ? "مفيش عروض جديدة" : "مفيش عروض"),
+    agency.length > 0 && h("h2", null, "عروض عن طريق وكالات (" + agency.length + ")"),
+    agency.length > 0 && h("div", { class: "small mut", style: "margin:0 2px 10px" }, "وكالة أو وسيط بيعرض باسم براند. اتأكد من تفويضها من البراند قبل أي اتفاق."),
+    agency.map((r) => msgCard(r, viewOffers)),
+    !offers.length && !agency.length && empty("📥", O.status === "new" ? "مفيش عروض جديدة" : "مفيش عروض"),
     unsure.length > 0 && h("h2", null, "مش متأكد منهم (" + unsure.length + ")"),
     unsure.map((r) => msgCard(r, viewOffers)),
     mailFooter());
@@ -424,7 +432,7 @@ function mailFooter() {
         h("div", { class: "sb" }, bt > 0 ? "الوكيل حكم إنها نصب مؤكد، فما ظهرتش لك. الإجمالي " + bt : "مفيش رسايل محجوبة لحد دلوقتي")),
       h("div", { class: "cnt" }, b30), h("span", { class: "small mut" }, "آخر 30 يوم")),
     h("div", { class: "card small mut" },
-      lc ? ["آخر فحص للبريد: ", h("b", null, fmtDT(lc.at)), " · بص على ", h("b", null, lc.scanned), " محادثة · عروض ", h("b", null, lc.offers), " · مش متأكد ", h("b", null, lc.unsure), " · ردود ", h("b", null, lc.replies), " · محجوب ", h("b", null, lc.blocked)]
+      lc ? ["آخر فحص للبريد: ", h("b", null, fmtDT(lc.at)), " · بص على ", h("b", null, lc.scanned), " محادثة · عروض ", h("b", null, (lc.offers || 0) + (lc.agency || 0)), " · مش متأكد ", h("b", null, lc.unsure), " · ردود ", h("b", null, lc.replies), " · محجوب ", h("b", null, lc.blocked)]
          : "البريد ما اتفحصش لسه.",
       h("div", { style: "margin-top:6px" }, "عشان تحدّث: افتح أي وكيل مربوط بالبريد وقوله «هات الجديد من البريد».")));
 }
