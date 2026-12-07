@@ -37,7 +37,14 @@ header.top h1{font-size:18px;margin:0;flex:1}
 .icb{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--card);border:1px solid var(--line)}
 main{flex:1;padding:14px 14px calc(92px + env(safe-area-inset-bottom))}
 nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+.score.old{background:transparent;border:1px dashed var(--line);color:var(--mut)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.fgrid label{font-size:12.5px;color:var(--mut);display:block;margin-bottom:3px}
+.fgrid select,.fgrid input{padding:9px 10px}
+.crit{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.crit .pt{flex:none;min-width:46px;text-align:center;font-weight:800;font-size:13px;padding:4px 0;border-radius:8px;background:var(--bg)}
+.crit .pt.z{color:var(--mut);font-weight:600}
 nav.tabs button{padding:9px 2px 8px;font-size:11.5px;white-space:nowrap;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
 nav.tabs button .i{font-size:21px;line-height:1.2}
 nav.tabs button.on{color:var(--acc);font-weight:700}
@@ -211,7 +218,7 @@ function renderLogin() {
 }
 
 /* ---------- shell ---------- */
-const TABS = [["home", "🏠", "النهارده"], ["decide", "✅", "القرار"], ["replies", "💬", "الردود"], ["offers", "📥", "عروض واردة"], ["follow", "📮", "المتابعة"]];
+const TABS = [["home", "🏠", "النهارده"], ["top", "⭐", "الأعلى"], ["decide", "✅", "القرار"], ["replies", "💬", "الردود"], ["offers", "📥", "العروض"], ["follow", "📮", "المتابعة"]];
 let $main, $nav;
 function shell() {
   $main = h("main");
@@ -232,7 +239,7 @@ function drawNav() {
 async function refreshHome() { const d = await run(call("home")); if (d) { S.home = d; drawNav(); } return d; }
 function go(tab, force) {
   S.tab = tab; drawNav(); window.scrollTo(0, 0);
-  ({ home: viewHome, decide: viewDecide, replies: viewReplies, offers: viewOffers, follow: viewFollow })[tab](force);
+  ({ home: viewHome, top: viewTop, decide: viewDecide, replies: viewReplies, offers: viewOffers, follow: viewFollow })[tab](force);
 }
 
 /* ---------- home ---------- */
@@ -268,6 +275,79 @@ function sendRow(d) {
     n > 0 && h("div", { style: "margin-top:6px" }, "قول للوكيل: «ابعت الردود المتوافق عليها»."),
     h("div", { class: "mut", style: "margin-top:6px" }, "رسايل جديدة للجهات النهارده: ", h("b", null, o.used + " من " + o.limit),
       " · بين كل رسالة والتانية " + o.gap_min + " دقايق · " + (o.open_now ? "وقت الإرسال مفتوح دلوقتي" : "وقت الإرسال مقفول دلوقتي (الاتنين للجمعة، " + o.hours[0] + " لـ " + o.hours[1] + " بتوقيت تركيا)")));
+}
+
+/* ---------- top rated: one ranked list across all markets and lanes, with filters ---------- */
+const T = { f: {}, items: [], total: 0, meta: null, open: false };
+const CH = { direct: "قناة مباشرة (تسويق / برنامج / إعلام)", email: "إيميل عام أو خدمة عملاء", form: "نموذج تواصل", wa: "واتساب" };
+const PRESETS = [["الكل", {}], ["قناة مباشرة", { ch: "direct" }], ["نص جاهز", { body: true }], ["من غير سفر", { notravel: true }], ["عليها ترشيح", { rec: true }], ["الخليج", { mkt: "الخليج" }], ["مصر", { mkt: "مصر" }], ["تركيا", { mkt: "تركيا" }], ["درجة 50+", { min: 50 }]];
+const sameF = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
+async function viewTop() {
+  if (!T.meta) mount($main, spinner());
+  const d = await run(call("top", Object.assign({ limit: 40 }, T.f))); if (!d || S.tab !== "top") return;
+  T.items = d.items; T.total = d.total; T.meta = d; drawTop();
+}
+function topRow(it) {
+  const rated = it.score_new != null;
+  return h("button", { class: "row", onclick: () => openEntity(it.id) },
+    h("div", { class: "score" + (rated ? "" : " old"), title: rated ? "التقييم الجديد" : "الدرجة القديمة" }, rated ? it.score_new : (it.score_old == null ? "–" : it.score_old)),
+    h("div", { class: "g" }, h("div", { class: "nm" }, it.name),
+      h("div", { class: "sb" }, [it.market, it.lane, it.email_type].filter(Boolean).join(" · ")),
+      it.reason && h("div", { class: "small", style: "margin-top:3px;white-space:normal" }, it.reason),
+      h("div", { class: "chips", style: "margin-top:5px" },
+        !rated && h("span", { class: "chip" }, "درجة قديمة"),
+        it.body_ready ? h("span", { class: "chip ok" }, "النص جاهز ✓") : it.has_body ? h("span", { class: "chip warn" }, "النص مستني مراجعة") : h("span", { class: "chip" }, "النص لسه"),
+        it.travel && h("span", { class: "chip warn" }, "محتاج سفر"),
+        it.rec && h("span", { class: "chip info" }, "عليها ترشيح"))));
+}
+function drawTop() {
+  const d = T.meta, f = T.f, q = d.quota || {}, n = Math.min(q.limit || 10, T.items.length);
+  const set = (k, v) => { if (v === "" || v == null || v === false) delete T.f[k]; else T.f[k] = v; viewTop(); };
+  const sel = (k, label, opts) => h("div", null, h("label", null, label), h("select", { onchange: (ev) => set(k, ev.target.value) },
+    h("option", { value: "" }, "الكل"), opts.map(([v, l]) => h("option", { value: v, selected: String(f[k] || "") === String(v) }, l))));
+  const tog = (k, label) => h("button", { class: f[k] ? "on" : "", onclick: () => set(k, !f[k]) }, label);
+  const nf = Object.keys(f).length;
+  const unfiltered = nf === 0;
+  mount($main,
+    h("div", { class: "card small" }, h("b", null, d.all), " جهة مستنية قرارك · ", h("b", null, d.rated), " متقيّمة بالنظام الجديد · ", h("b", null, d.body_ready), " نصها جاهز",
+      d.rated === 0 && h("div", { class: "box info", style: "margin-top:8px" }, "التقييم الجديد لسه ما اتعملش، فالترتيب دلوقتي بالدرجة القديمة. قول للوكيل: «قيّم الجهات»، ولوكيل تاني: «راجع التقييمات».")),
+    h("div", { class: "seg" }, PRESETS.map(([l, v]) => h("button", { class: sameF(f, v) ? "on" : "", onclick: () => { T.f = Object.assign({}, v); viewTop(); } }, l))),
+    h("details", { class: "card", style: "padding:10px 12px", open: T.open, ontoggle: (ev) => { T.open = ev.target.open; } },
+      h("summary", { style: "cursor:pointer;font-weight:600" }, "فلاتر" + (nf ? " (" + nf + " شغالة)" : "")),
+      h("div", { class: "fgrid" },
+        sel("mkt", "السوق", d.markets.map((m) => [m.k, m.k + " (" + m.n + ")"])),
+        sel("lane", "المجال", d.lanes.map((m) => [m.k, m.k + " (" + m.n + ")"])),
+        sel("ch", "قناة التواصل", Object.entries(CH)),
+        sel("lang", "لغة الرسالة", d.langs.filter((m) => m.k).map((m) => [m.k, (LANG[m.k] || m.k) + " (" + m.n + ")"])),
+        sel("size", "حجم الجهة", [["كبير", "كبير"], ["متوسط", "متوسط"], ["صغير", "صغير"]]),
+        sel("min", "أقل درجة", [[70, "70+"], [60, "60+"], [50, "50+"], [40, "40+"], [30, "30+"]])),
+      h("div", { class: "seg", style: "padding-bottom:2px" }, tog("body", "النص جاهز"), tog("notravel", "من غير سفر"), tog("rated", "متقيّمة جديد"), tog("rec", "عليها ترشيح")),
+      nf > 0 && h("button", { class: "btn sm", style: "margin-top:8px", onclick: () => { T.f = {}; viewTop(); } }, "امسح الفلاتر")),
+    h("div", { class: "prog" }, h("span", null, T.total + " جهة" + (nf ? " بالفلاتر دي" : ""))),
+    unfiltered && n > 0 && h("h2", null, "ابدأ بدول النهارده (" + n + ")"),
+    T.items.slice(0, unfiltered ? n : T.items.length).map(topRow),
+    unfiltered && T.items.length > n && h("h2", null, "اللي بعدهم"),
+    unfiltered && T.items.slice(n).map(topRow),
+    !T.items.length && empty("🔎", "مفيش جهات بالفلاتر دي"),
+    T.items.length < T.total && h("button", { class: "btn wide", onclick: async () => {
+      const m = await run(call("top", Object.assign({ limit: 40, offset: T.items.length }, T.f))); if (m) { T.items.push(...m.items); drawTop(); } } }, "حمّل كمان"));
+}
+function scoreBox(sc) {
+  if (!sc || sc.total == null) return null;
+  const groups = []; for (const b of sc.breakdown) { let g = groups.find((x) => x.name === b.grp); if (!g) groups.push(g = { name: b.grp, got: 0, of: 0, list: [] }); g.got += b.points; g.of += b.weight; g.list.push(b); }
+  return h("div", { class: "card" },
+    h("div", { style: "display:flex;gap:10px;align-items:center" }, h("div", { class: "score" }, sc.total),
+      h("div", { style: "flex:1" }, h("b", null, "التقييم الجديد من 100"), h("div", { class: "small" }, sc.reason))),
+    h("div", { class: "chips", style: "margin-top:8px" }, groups.map((g) => h("span", { class: "chip" }, g.name + " " + g.got + "/" + g.of)),
+      sc.penalty < 0 && h("span", { class: "chip bad" }, "خصم " + sc.penalty), sc.capped && h("span", { class: "chip warn" }, "سقف 60: مفيش دليل فلوس")),
+    h("details", { style: "margin-top:8px" }, h("summary", { style: "cursor:pointer;font-weight:600" }, "تفاصيل كل معيار والدليل"),
+      groups.map((g) => [h("h2", { style: "margin:12px 0 2px" }, g.name + " — " + g.got + " من " + g.of),
+        g.list.map((b) => h("div", { class: "crit" }, h("div", { class: "pt" + (b.points ? "" : " z") }, b.points + "/" + b.weight),
+          h("div", { style: "flex:1;min-width:0" }, h("div", null, b.title, b.auto && h("span", { class: "small mut" }, " (النظام حسبه)")),
+            b.found && h("div", { class: "small", style: "margin-top:2px" }, b.found),
+            b.url && h("div", { class: "small" }, linkify(b.url)),
+            !b.auto && !b.found && b.searched && h("div", { class: "small mut" }, "ما لقاش، بعد ما دوّر في " + b.searched.length + " أماكن"))))])),
+    h("div", { class: "small mut", style: "margin-top:8px" }, "قيّمها " + sc.by + " وراجعها " + sc.review_by + " · " + fmtDate(sc.review_at)));
 }
 
 /* ---------- decide ---------- */
@@ -558,6 +638,7 @@ async function openEntity(id) {
     const x = await run(call("entity", { id })); if (!x) { mount(body, empty("⚠️", "ما قدرتش أفتح الجهة")); return; }
     const e = x.e, doc = x.doc, dc = x.decision; ttl.textContent = e.name;
     const reqs = (await run(call("requests", { entity_id: id }))) || [];
+    const sc = await call("score", { id }).catch(() => null);
     const needTr = !!e.lang && e.lang !== "ar" && e.lang !== "ar-eg";
     const txt = (k) => (doc[k] ? [kv(doc, k), needTr && (doc[k + "_ar"]
       ? h("div", { class: "box info" }, h("b", null, "الترجمة بالعربي (حرفية) — " + (doc.tr_review === "اتراجعت ✓" ? "اتراجعت ✓" : "لسه ما اتراجعتش من وكيل تاني")), h("div", { class: "txt" }, doc[k + "_ar"]))
@@ -579,7 +660,8 @@ async function openEntity(id) {
       h("div", { style: "display:flex;gap:10px;align-items:flex-start" },
         h("div", { style: "flex:1;min-width:0" }, h("p", { class: "big" }, e.name),
           e.domain && h("a", { class: "dom ltr", href: "https://" + e.domain, target: "_blank", rel: "noopener noreferrer" }, e.domain)),
-        h("div", { class: "score" }, e.score == null ? "–" : e.score)),
+        h("div", { class: "score" + (sc && sc.total != null ? "" : " old"), title: sc && sc.total != null ? "التقييم الجديد" : "الدرجة القديمة" }, sc && sc.total != null ? sc.total : (e.score == null ? "–" : e.score))),
+      scoreBox(sc),
       h("div", { class: "chips" },
         h("span", { class: "chip " + (sent ? "info" : e.ready ? "ok" : "") }, sent ? "اتبعت · " + e.status : e.ready ? "جاهزة ومتراجعة ✓" : "المستوى " + e.level + (e.review ? " · " + e.review : "")),
         dc && h("span", { class: "chip " + DEC[dc.decision][1] }, "قرارك: " + DEC[dc.decision][0]),
