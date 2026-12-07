@@ -13,20 +13,18 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
-  --bg:#f5f3ee; --card:#ffffff; --ink:#1d2421; --mut:#66706b; --line:#e4e0d7;
-  --acc:#0f6b5c; --acc-ink:#ffffff; --acc-soft:#e2f1ed;
-  --ok:#1f8a4c; --ok-soft:#e3f4e9; --warn:#a86400; --warn-soft:#fdf1da; --bad:#b3372d; --bad-soft:#fbe7e4;
-  --info:#2c5aa0; --info-soft:#e6eefb; --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+  --bg:#F5F2EA; --card:#ffffff; --ink:#1E2A26; --mut:#6B766F; --line:#E6E1D5;
+  --acc:#1F5C4A; --acc-ink:#ffffff; --acc-soft:#E3EFE9;
+  --ok:#1F7A4D; --ok-soft:#E3F1E8; --warn:#B86A12; --warn-soft:#FBEBD3; --bad:#B4432F; --bad-soft:#F8E2DC;
+  --info:#2C5E8A; --info-soft:#E1ECF5; --shadow:0 1px 2px rgba(40,35,20,.05),0 4px 14px rgba(40,35,20,.05); --pw:min(820px,52vw);
 }
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#121614; --card:#1b211e; --ink:#e9eeeb; --mut:#98a39d; --line:#2b332f;
+html[data-theme="dark"]{ --bg:#121614; --card:#1b211e; --ink:#e9eeeb; --mut:#98a39d; --line:#2b332f;
     --acc:#3fb39d; --acc-ink:#06201b; --acc-soft:#17332d;
     --ok:#5fce8a; --ok-soft:#173223; --warn:#f0b354; --warn-soft:#3a2c12; --bad:#f08379; --bad-soft:#3d1c19;
     --info:#8db4f2; --info-soft:#1a2942; --shadow:none; }
-}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic","Segoe UI",system-ui,Tahoma,"Noto Sans Arabic",sans-serif;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 a{color:var(--acc)}
@@ -125,6 +123,94 @@ textarea{min-height:90px;resize:vertical}
 .ev{font-size:13.5px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .ev:last-child{border-bottom:0}
 .sw{display:flex;align-items:center;gap:10px;justify-content:space-between}
+
+/* ===== new design ===== */
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.icb .ic{width:19px;height:19px}
+nav.tabs .in{grid-template-columns:repeat(5,1fr)}
+nav.tabs button .ic{width:22px;height:22px}
+nav.tabs .dot{background:var(--acc)}
+nav.tabs .dot.hot{background:#E8A33D;color:#2B1B00}
+.brand,.navfoot{display:none}
+.score.hi{background:var(--ok-soft);color:var(--ok)} .score.mid{background:var(--warn-soft);color:var(--warn)} .score.lo{background:var(--bg);color:var(--mut);border:1px solid var(--line)}
+.score.lg{min-width:50px;height:50px;font-size:19px}
+.row.sel{border-color:var(--acc);box-shadow:inset -3px 0 0 var(--acc)}
+.row>.ic{color:var(--mut)}
+.skel i{display:block;height:74px;border-radius:14px;margin-bottom:10px;background:linear-gradient(90deg,var(--line) 25%,var(--card) 50%,var(--line) 75%);background-size:200% 100%;animation:sk 1.2s linear infinite;opacity:.7}
+.skel i:first-child{height:40px;width:55%}
+@keyframes sk{to{background-position:-200% 0}}
+.empty .e{display:grid;place-items:center;margin-bottom:6px}
+.empty .e .ic{width:40px;height:40px;stroke-width:1.4}
+.hello{font-size:22px;font-weight:800;margin:2px 2px 0}
+.hsub{margin:0 2px 14px;font-size:13.5px}
+.ct{margin:0 0 6px;font-size:15px}
+.todo{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:11px 0;border-top:1px solid var(--line)}
+.ct+.todo{border-top:0}
+.todo .num{flex:none;min-width:48px;height:42px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:17px;background:var(--bg);color:var(--mut)}
+.num.n-red{background:var(--bad-soft);color:var(--bad)} .num.n-amb{background:var(--warn-soft);color:var(--warn)} .num.n-grn{background:var(--ok-soft);color:var(--ok)} .num.n-blu{background:var(--info-soft);color:var(--info)}
+.todo .g{flex:1;min-width:0} .todo .t{font-weight:700} .todo .d{font-size:12.5px;color:var(--mut)}
+.todo .go{flex:none;font-size:13.5px;font-weight:700;padding:7px 12px;border-radius:9px;background:var(--bg);border:1px solid var(--line)}
+.ct+.todo:not(.zero) .go{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.todo.zero{opacity:.55}
+.stat{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
+.ct+.stat{border-top:0}
+.sbars{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:10px}
+.sbar .r{display:flex;justify-content:space-between;font-size:12.5px;gap:8px}
+.meter{height:7px;background:var(--bg);border-radius:7px;overflow:hidden;margin-top:3px;border:1px solid var(--line)}
+.meter i{display:block;height:100%;border-radius:7px;background:var(--mut)} .meter i.hi{background:var(--ok)} .meter i.mid{background:var(--warn)}
+details.msg>summary{list-style:none;cursor:pointer}
+details.msg>summary::-webkit-details-marker{display:none}
+.msg .mh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.msg .ml{font-size:13.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.msg[open]>summary .ml{display:none}
+details.msg[open]>summary{margin-bottom:6px}
+.ehead{display:flex;gap:12px;align-items:center}
+.etabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:10px 0 12px;overflow-x:auto;scrollbar-width:none}
+.etabs::-webkit-scrollbar{display:none}
+.etabs button{flex:none;padding:9px 12px;font-weight:700;color:var(--mut);border-bottom:2px solid transparent;font-size:14.5px}
+.etabs button.on{color:var(--acc);border-color:var(--acc)}
+.idea{background:var(--acc-soft);border-radius:12px;padding:12px 14px;margin:10px 0}
+.idea b{display:block;color:var(--acc);font-size:12.5px}
+.sheet.ent .in{padding-bottom:0;min-height:100%;display:flex;flex-direction:column}
+.sheet.ent .in>div:last-child{flex:1;display:flex;flex-direction:column}
+.padend{flex:1;min-height:24px}
+.acts.dock{position:sticky;bottom:0;margin:0 -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);z-index:3}
+@media (min-width:1000px){
+  #app{max-width:none;margin:0;margin-inline-start:228px}
+  .sheet.ent{inset:0 auto 0 0;width:calc(100% - 228px);border-inline-start:1px solid var(--line);box-shadow:8px 0 30px rgba(0,0,0,.08)}
+  header.top{padding:14px 28px 10px}
+  header.top h1{font-size:20px}
+  main{padding:18px 28px 40px;max-width:1080px;width:100%}
+  nav.tabs{top:0;bottom:0;left:auto;right:0;width:228px;border-top:0;background:#17352C;padding:18px 12px}
+  nav.tabs .in{display:flex;flex-direction:column;gap:3px;height:100%;max-width:none}
+  nav.tabs button{flex-direction:row;gap:10px;padding:9px 10px;border-radius:9px;font-size:14.5px;color:#DCE8E2;justify-content:flex-start;font-weight:500;width:100%}
+  nav.tabs button.on{background:#2A5B4B;color:#fff}
+  nav.tabs button .ic{width:19px;height:19px}
+  nav.tabs .dot{position:static;margin-inline-start:auto;background:rgba(255,255,255,.14);color:#fff}
+  .brand{display:block;color:#fff;font-weight:800;font-size:17px;padding:2px 8px 14px}
+  .brand small{display:block;font-weight:400;font-size:12px;color:#9DB8AD}
+  .navfoot{display:flex;flex-direction:column;gap:3px;margin-top:auto;border-top:1px solid rgba(255,255,255,.12);padding-top:8px}
+  .row{padding:9px 14px;margin-bottom:6px}
+  .hcols{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
+  .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 10px}
+  .sheet.ent .in{max-width:none;padding-inline:22px}
+  .acts.dock{margin:0 -22px;padding-inline:22px}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .pair>.box{order:-1;margin:10px 0}
+  .pair>.kv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .sbars{grid-template-columns:1fr 1fr 1fr}
+  .modal{align-items:center}
+  .modal .m{border-radius:20px;max-width:520px}
+  #toast{bottom:24px}
+  .sheet:not(.ent) .in{max-width:820px}
+}
+@media (min-width:1280px){
+  body.has-ent #app{margin-inline-end:var(--pw)}
+  body.has-ent main{padding-inline:16px}
+  body.has-ent main .row .small,body.has-ent main .row .chips{display:none}
+  body.has-ent header.top{padding-inline:16px}
+  .sheet.ent{width:var(--pw)}
+}
 </style>
 </head>
 <body>
@@ -135,6 +221,42 @@ textarea{min-height:90px;resize:vertical}
 const API = "https://yairqeuqjoqmmnbbxwbt.supabase.co/functions/v1/app";
 const S = { tok: localStorage.getItem("hw_tok"), tab: "home", home: null };
 const $app = document.getElementById("app");
+const mqDesk = window.matchMedia("(min-width: 1000px)");
+const isDesk = () => mqDesk.matches;
+if (localStorage.getItem("hw_theme") === "dark") document.documentElement.dataset.theme = "dark";
+const isDark = () => document.documentElement.dataset.theme === "dark";
+const ICON = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  gift: '<rect x="3" y="9" width="18" height="11" rx="1.5"/><path d="M3 13h18M12 9v11M12 9c-1.5-4-6-3.5-5-1 .6 1.4 3 1 5 1zm0 0c1.5-4 6-3.5 5-1-.6 1.4-3 1-5 1z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+  find: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  back: '<path d="M9 6l6 6-6 6"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/>',
+  gear: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/>',
+  box: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 13h4l1.5 2h5L16 13h4"/>',
+  undo: '<path d="M8 6L4 10l4 4"/><path d="M4 10h11a5 5 0 0 1 0 10h-4"/>'
+};
+function ic(n, cls) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  el.setAttribute("viewBox", "0 0 24 24"); el.setAttribute("class", "ic" + (cls ? " " + cls : "")); el.setAttribute("aria-hidden", "true");
+  el.innerHTML = ICON[n] || ICON.box; return el;
+}
+const EMO = { "🎉": "check", "📭": "mail", "🔎": "find", "⚠️": "alert", "📥": "gift", "🛡️": "shield", "👌": "check" };
+const AGN = { "chatgpt-cloud": "اسماعيل", "claude-code": "المشرف", codex: "Codex", zcode: "ZCode", antigravity: "Antigravity", hermes: "Hermes", system: "النظام", hamdy: "حمدي" };
+const ag = (n) => (n ? AGN[n] || n : "");
+const scCls = (n) => (n == null ? "" : n >= 70 ? " hi" : n >= 50 ? " mid" : " lo");
+const ENT = { close: null };
+function markSel(id) {
+  document.querySelectorAll(".row.sel").forEach((x) => x.classList.remove("sel"));
+  if (id) { const el = document.querySelector('main .row[data-id="' + id + '"]'); if (el) el.classList.add("sel"); }
+}
 
 /* ---------- helpers ---------- */
 function h(tag, props, ...kids) {
@@ -188,8 +310,8 @@ async function post(body, auth) {
 }
 const call = (fn, args) => post({ action: "call", fn, args: args || {} }, true).then((j) => j.data);
 async function run(p, okMsg) { try { const r = await p; if (okMsg) toast(okMsg); return r; } catch (e) { toast(e.message); return null; } }
-const spinner = () => h("div", { class: "spin" });
-const empty = (e, t) => h("div", { class: "empty" }, h("div", { class: "e" }, e), h("div", null, t));
+const spinner = () => h("div", { class: "skel" }, h("i"), h("i"), h("i"), h("i"));
+const empty = (e, t) => h("div", { class: "empty" }, h("div", { class: "e" }, ic(EMO[e] || "box")), h("div", null, t));
 
 /* ---------- login / setup ---------- */
 function renderLogin() {
@@ -218,27 +340,50 @@ function renderLogin() {
 }
 
 /* ---------- shell ---------- */
-const TABS = [["home", "🏠", "النهارده"], ["top", "⭐", "الأعلى"], ["decide", "✅", "القرار"], ["replies", "💬", "الردود"], ["offers", "📥", "العروض"], ["follow", "📮", "المتابعة"]];
-let $main, $nav;
+const TABS = [["home", "home", "النهارده"], ["top", "star", "الأعلى درجة"], ["decide", "check", "محتاج قرارك"], ["replies", "mail", "الردود"], ["offers", "gift", "العروض"], ["follow", "clock", "المتابعة"]];
+const MOB = ["home", "top", "replies", "offers"];
+let $main, $nav, $ttl;
 function shell() {
   $main = h("main");
   $nav = h("div", { class: "in" });
-  mount($app, 
-    h("header", { class: "top" }, h("h1", null, "لوحة المعلنين"),
-      h("button", { class: "icb", "aria-label": "بحث", onclick: openSearch }, "🔍"),
-      h("button", { class: "icb", "aria-label": "تحديث", onclick: () => go(S.tab, true) }, "🔄"),
-      h("button", { class: "icb", "aria-label": "المزيد", onclick: openMore }, "⚙️")),
+  $ttl = h("h1", null, "لوحة المعلنين");
+  mount($app,
+    h("header", { class: "top" }, $ttl,
+      h("button", { class: "icb", "aria-label": "بحث", onclick: openSearch }, ic("find")),
+      h("button", { class: "icb", "aria-label": "تحديث", onclick: () => go(S.tab, true) }, ic("refresh"))),
     $main, h("nav", { class: "tabs" }, $nav));
 }
+function setTitle() { if ($ttl) $ttl.textContent = isDesk() ? (TABS.find((t) => t[0] === S.tab) || [])[2] || "لوحة المعلنين" : "لوحة المعلنين"; }
 function drawNav() {
   const hm = S.home || {};
   const badge = { decide: hm.need, replies: hm.replies_new, offers: (hm.offers_new || 0) + (hm.agency_new || 0) + (hm.unsure_new || 0), follow: hm.due };
-  mount($nav, ...TABS.map(([id, ic, lb]) => h("button", { class: S.tab === id ? "on" : "", onclick: () => go(id) },
-    h("span", { class: "i" }, ic), lb, (id !== "decide" && badge[id] > 0) && h("span", { class: "dot" }, badge[id]))));
+  const btn = ([id, icn, lb]) => h("button", { class: S.tab === id ? "on" : "", onclick: () => go(id) },
+    ic(icn), h("span", { class: "lb" }, lb), badge[id] > 0 && h("span", { class: "dot" + (id === "replies" || id === "offers" ? " hot" : "") }, badge[id]));
+  const side = (icn, lb, fn) => h("button", { onclick: fn }, ic(icn), h("span", { class: "lb" }, lb));
+  if (isDesk()) mount($nav, h("div", { class: "brand" }, "لوحة المعلنين", h("small", null, "حمدي ووفاء")), TABS.map(btn),
+    h("div", { class: "navfoot" }, side("find", "بحث", openSearch), side("gear", "الإعدادات والوكلاء", openMore), side("moon", isDark() ? "الوضع الفاتح" : "الوضع الغامق", toggleTheme)));
+  else mount($nav, TABS.filter((t) => MOB.includes(t[0])).map(btn),
+    h("button", { class: S.tab === "decide" || S.tab === "follow" ? "on" : "", onclick: openMenu }, ic("more"), h("span", { class: "lb" }, "المزيد"), hm.due > 0 && h("span", { class: "dot" }, hm.due)));
+  setTitle();
+}
+mqDesk.addEventListener("change", () => { if ($nav && S.tok) drawNav(); });
+function toggleTheme() {
+  if (isDark()) { delete document.documentElement.dataset.theme; localStorage.removeItem("hw_theme"); }
+  else { document.documentElement.dataset.theme = "dark"; localStorage.setItem("hw_theme", "dark"); }
+  if ($nav) drawNav();
+}
+function openMenu() {
+  const hm = S.home || {};
+  const close = () => m.remove();
+  const row = (icn, lb, n, fn) => h("button", { class: "row", onclick: () => { close(); fn(); } }, ic(icn), h("div", { class: "g" }, h("div", { class: "nm" }, lb)), n > 0 && h("div", { class: "cnt" }, n));
+  const m = h("div", { class: "modal", onclick: (e) => { if (e.target === m) close(); } }, h("div", { class: "m" },
+    row("check", "محتاج قرارك", hm.need, () => go("decide")), row("clock", "المتابعة", hm.due, () => go("follow")),
+    row("gear", "الإعدادات والوكلاء", 0, openMore), row("moon", isDark() ? "الوضع الفاتح" : "الوضع الغامق", 0, toggleTheme)));
+  document.body.append(m);
 }
 async function refreshHome() { const d = await run(call("home")); if (d) { S.home = d; drawNav(); } return d; }
 function go(tab, force) {
-  S.tab = tab; drawNav(); window.scrollTo(0, 0);
+  S.tab = tab; drawNav(); window.scrollTo(0, 0); if (ENT.close && !isDesk()) ENT.close();
   ({ home: viewHome, top: viewTop, decide: viewDecide, replies: viewReplies, offers: viewOffers, follow: viewFollow })[tab](force);
 }
 
@@ -246,25 +391,35 @@ function go(tab, force) {
 async function viewHome() {
   mount($main, spinner());
   const d = await refreshHome(); if (!d || S.tab !== "home") return;
-  const tile = (n, t, s, hot, fn) => h("button", { class: "tile" + (hot && n > 0 ? " hot" : ""), onclick: fn }, h("div", { class: "n" }, n), h("div", { class: "t" }, t), h("div", { class: "s" }, s));
-  mount($main, 
-    h("div", { class: "tiles" },
-      tile(d.need, "مستني قرارك", d.need_rec > 0 ? d.need_rec + " عليهم ترشيح من الوكيل" : "جهات جاهزة ومتراجعة", true, () => { D.view = "need"; D.lane = null; D.channel = null; go("decide", true); }),
-      tile(d.replies_new, "ردود جديدة", "على رسايل إنت بعتّها", true, () => go("replies")),
-      tile((d.offers_new || 0) + (d.agency_new || 0), "عروض واردة", (d.agency_new > 0 ? d.agency_new + " عن طريق وكالات · " : "") + (d.unsure_new > 0 ? d.unsure_new + " مش متأكد منهم · " : "") + "من طرف ما راسلتوش", true, () => go("offers")),
-      tile(d.due, "متابعة مستحقة", "عدّى 7 أيام من غير رد", true, () => { F.view = "due"; go("follow", true); }),
-      tile(d.approved, "وافقت ولسه ما اتبعتش", "مستنية نص ومسودة", false, () => { D.view = "approved"; go("decide", true); })),
-    h("div", { class: "card small mut center" }, "اتبعت ", h("b", null, d.sent), " · ردّوا ", h("b", null, d.replied), " · تعذّر ", h("b", null, d.bounced),
-      d.edit + d.rejected > 0 ? [" · تعديل ", h("b", null, d.edit), " · مرفوض ", h("b", null, d.rejected)] : null),
-    (d.requests_open > 0 || d.requests_done > 0) && h("button", { class: "row", onclick: openRequests },
-      h("div", { class: "g" }, h("div", { class: "nm" }, "طلبات التعديل للوكيل"),
-        h("div", { class: "sb" }, d.requests_open > 0 ? "قول للوكيل: «نفّذ طلبات التعديل»" : "اتنفّذت آخر 3 أيام: " + d.requests_done)),
-      d.requests_open > 0 ? h("span", { class: "chip warn" }, d.requests_open + " مستني") : h("span", { class: "chip ok" }, "اتنفّذت ✓")),
-    sendRow(d),
-    h("h2", null, "المستني قرارك حسب المجال"),
-    d.lanes.map((l) => h("button", { class: "row", onclick: () => { D.view = "need"; D.lane = l.lane; D.channel = null; go("decide", true); } },
-      h("div", { class: "g" }, h("div", { class: "nm" }, l.lane)), h("div", { class: "cnt" }, l.n))),
-    !d.lanes.length && empty("🎉", "مفيش حاجة مستنية قرارك"));
+  const todo = (n, cls, t, s, btn, fn) => h("button", { class: "todo" + (n > 0 ? "" : " zero"), onclick: fn },
+    h("div", { class: "num " + (n > 0 ? cls : "") }, n || 0), h("div", { class: "g" }, h("div", { class: "t" }, t), h("div", { class: "d" }, s)), h("span", { class: "go" }, btn));
+  const offN = (d.offers_new || 0) + (d.agency_new || 0);
+  const todos = [
+    [d.replies_new, "n-red", "رد جديد على رسايلك", "تقراه وتقرر نرد بإيه", "افتح الردود", () => go("replies")],
+    [offN, "n-amb", "عرض جديد وصلك", d.agency_new > 0 ? d.agency_new + " منهم عن طريق وكالات" : "من طرف إنت ما راسلتوش", "شوف العروض", () => go("offers")],
+    [d.need, "n-grn", "جهة مستنية قرارك", d.need_rec > 0 ? d.need_rec + " عليهم ترشيح جاهز" : "جاهزة ومتراجعة", "راجع ووافق", () => { D.view = "need"; D.lane = null; D.channel = null; go("decide", true); }],
+    [d.due, "n-amb", "متابعة مستحقة", "عدّى 7 أيام من غير رد", "تابع", () => { F.view = "due"; go("follow", true); }],
+    [d.unsure_new || 0, "n-blu", "رسالة مش واضح هي إيه", "النظام مش متأكد إنها عرض", "صنّفهم", () => go("offers")],
+    [d.approved, "n-blu", "وافقت عليها ولسه ما اتبعتتش", "مستنية نص ومسودة", "افتحهم", () => { D.view = "approved"; go("decide", true); }]
+  ].sort((a, b) => (b[0] > 0) - (a[0] > 0));
+  const stat = (l, v) => h("div", { class: "stat" }, h("span", null, l), h("b", null, v));
+  mount($main,
+    h("div", { class: "hello" }, "أهلًا يا حمدي"),
+    h("div", { class: "hsub mut" }, new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" })),
+    h("div", { class: "hcols" },
+      h("div", { class: "card" }, h("h3", { class: "ct" }, "المطلوب منك دلوقتي"), todos.map((t) => todo(...t))),
+      h("div", null,
+        h("div", { class: "card" }, h("h3", { class: "ct" }, "المراسلات لحد دلوقتي"),
+          stat("رسايل اتبعتت", d.sent), stat("ردّوا علينا", d.replied), stat("تعذّر الوصول", d.bounced),
+          d.edit + d.rejected > 0 && stat("محتاجة تعديل / مرفوضة", d.edit + " / " + d.rejected)),
+        (d.requests_open > 0 || d.requests_done > 0) && h("button", { class: "row", onclick: openRequests },
+          h("div", { class: "g" }, h("div", { class: "nm" }, "طلبات التعديل للوكيل"),
+            h("div", { class: "sb" }, d.requests_open > 0 ? "قول للوكيل: «نفّذ طلبات التعديل»" : "اتنفّذت آخر 3 أيام: " + d.requests_done)),
+          d.requests_open > 0 ? h("span", { class: "chip warn" }, d.requests_open + " مستني") : h("span", { class: "chip ok" }, "اتنفّذت ✓")),
+        sendRow(d))),
+    d.lanes.length > 0 && h("h2", null, "المستني قرارك حسب المجال"),
+    h("div", { class: "lgrid" }, d.lanes.map((l) => h("button", { class: "row", onclick: () => { D.view = "need"; D.lane = l.lane; D.channel = null; go("decide", true); } },
+      h("div", { class: "g" }, h("div", { class: "nm" }, l.lane)), h("div", { class: "cnt" }, l.n)))));
 }
 
 function sendRow(d) {
@@ -289,8 +444,8 @@ async function viewTop() {
 }
 function topRow(it) {
   const rated = it.score_new != null;
-  return h("button", { class: "row", onclick: () => openEntity(it.id) },
-    h("div", { class: "score" + (rated ? "" : " old"), title: rated ? "التقييم الجديد" : "الدرجة القديمة" }, rated ? it.score_new : (it.score_old == null ? "–" : it.score_old)),
+  return h("button", { class: "row", "data-id": it.id, onclick: () => openEntity(it.id) },
+    h("div", { class: "score" + (rated ? scCls(it.score_new) : " old"), title: rated ? "التقييم الجديد" : "الدرجة القديمة" }, rated ? it.score_new : (it.score_old == null ? "–" : it.score_old)),
     h("div", { class: "g" }, h("div", { class: "nm" }, it.name),
       h("div", { class: "sb" }, [it.market, it.lane, it.email_type].filter(Boolean).join(" · ")),
       it.reason && h("div", { class: "small", style: "margin-top:3px;white-space:normal" }, it.reason),
@@ -336,9 +491,12 @@ function scoreBox(sc) {
   if (!sc || sc.total == null) return null;
   const groups = []; for (const b of sc.breakdown) { let g = groups.find((x) => x.name === b.grp); if (!g) groups.push(g = { name: b.grp, got: 0, of: 0, list: [] }); g.got += b.points; g.of += b.weight; g.list.push(b); }
   return h("div", { class: "card" },
-    h("div", { style: "display:flex;gap:10px;align-items:center" }, h("div", { class: "score" }, sc.total),
+    h("div", { style: "display:flex;gap:10px;align-items:center" }, h("div", { class: "score" + scCls(sc.total) }, sc.total),
       h("div", { style: "flex:1" }, h("b", null, "التقييم الجديد من 100"), h("div", { class: "small" }, sc.reason))),
-    h("div", { class: "chips", style: "margin-top:8px" }, groups.map((g) => h("span", { class: "chip" }, g.name + " " + g.got + "/" + g.of)),
+    h("div", { class: "sbars" }, groups.map((g) => { const p = g.of ? g.got / g.of : 0; return h("div", { class: "sbar" },
+      h("div", { class: "r" }, h("span", null, g.name), h("b", null, g.got + " من " + g.of)),
+      h("div", { class: "meter" }, h("i", { class: p >= 0.75 ? "hi" : p >= 0.5 ? "mid" : "", style: "width:" + Math.round(p * 100) + "%" }))); })),
+    (sc.penalty < 0 || sc.capped) && h("div", { class: "chips", style: "margin-top:8px" },
       sc.penalty < 0 && h("span", { class: "chip bad" }, "خصم " + sc.penalty), sc.capped && h("span", { class: "chip warn" }, "سقف 60: مفيش دليل فلوس")),
     h("details", { style: "margin-top:8px" }, h("summary", { style: "cursor:pointer;font-weight:600" }, "تفاصيل كل معيار والدليل"),
       groups.map((g) => [h("h2", { style: "margin:12px 0 2px" }, g.name + " — " + g.got + " من " + g.of),
@@ -347,7 +505,7 @@ function scoreBox(sc) {
             b.found && h("div", { class: "small", style: "margin-top:2px" }, b.found),
             b.url && h("div", { class: "small" }, linkify(b.url)),
             !b.auto && !b.found && b.searched && h("div", { class: "small mut" }, "ما لقاش، بعد ما دوّر في " + b.searched.length + " أماكن"))))])),
-    h("div", { class: "small mut", style: "margin-top:8px" }, "قيّمها " + sc.by + " وراجعها " + sc.review_by + " · " + fmtDate(sc.review_at)));
+    h("div", { class: "small mut", style: "margin-top:8px" }, "قيّمها " + ag(sc.by) + (sc.review_by ? " وراجعها " + ag(sc.review_by) + " · " + fmtDate(sc.review_at) : " · لسه ما اتراجعتش")));
 }
 
 /* ---------- decide ---------- */
@@ -386,7 +544,7 @@ function chipsFor(it) {
 }
 function recBox(rec) {
   if (!rec) return null; const d = DEC[rec.rec] || [rec.rec, "info"];
-  return h("div", { class: "box info" }, h("b", null, "ترشيح الوكيل (" + rec.by + "): " + d[0]), rec.reason);
+  return h("div", { class: "box info" }, h("b", null, "ترشيح الوكيل (" + ag(rec.by) + "): " + d[0]), rec.reason);
 }
 function drawDecide() {
   if (D.view !== "need") {
@@ -399,7 +557,7 @@ function drawDecide() {
   const it = D.items[D.idx];
   if (!it) {
     mount($main, dHead(), D.total > 0 && D.items.length
-      ? h("div", { class: "empty" }, h("div", { class: "e" }, "↩️"), h("div", null, "خلصت اللي اتحمّل. فيه " + D.items.length + " اتخطّيتهم."), h("button", { class: "btn wide", onclick: () => { D.idx = 0; drawDecide(); } }, "ارجع للمتخطّي"))
+      ? h("div", { class: "empty" }, h("div", { class: "e" }, ic("undo")), h("div", null, "خلصت اللي اتحمّل. فيه " + D.items.length + " اتخطّيتهم."), h("button", { class: "btn wide", onclick: () => { D.idx = 0; drawDecide(); } }, "ارجع للمتخطّي"))
       : empty("🎉", "مفيش حاجة مستنية قرارك هنا"));
     return;
   }
@@ -445,8 +603,8 @@ async function doDecide(it, dec, note, fromSheet) {
   return true;
 }
 function entRow(it, sub) {
-  return h("button", { class: "row", onclick: () => openEntity(it.id) },
-    h("div", { class: "score" }, it.score == null ? "–" : it.score),
+  return h("button", { class: "row", "data-id": it.id, onclick: () => openEntity(it.id) },
+    h("div", { class: "score" + scCls(it.score) }, it.score == null ? "–" : it.score),
     h("div", { class: "g" }, h("div", { class: "nm" }, it.name), h("div", { class: "sb" }, sub || it.lane || "")),
     it.decision && h("span", { class: "chip " + DEC[it.decision][1] }, DEC[it.decision][0]));
 }
@@ -470,9 +628,10 @@ function msgCard(r, refresh) {
   const offer = r.kind === "offer" || r.kind === "unsure" || r.kind === "agency";
   const outside = !offer && !r.entity_id;
   const who = (r.sender || "").replace(/\s*<.*>\s*$/, "").replace(/\s*\(.*\)\s*$/, "");
-  return r._el = h("div", { class: "card" },
-    h("div", { style: "display:flex;justify-content:space-between;gap:8px;align-items:baseline" },
-      h("b", null, r.kind === "agency" && r.brand ? r.brand : offer ? who || "مرسل مش معروف" : r.entity_name || who || "جهة مش معروفة"), h("span", { class: "small mut" }, fmtDate(r.received_at))),
+  return r._el = h("details", { class: "card msg", open: r._open, ontoggle: (ev) => { r._open = ev.target.open; } },
+    h("summary", null,
+      h("div", { class: "mh" }, h("b", null, r.kind === "agency" && r.brand ? r.brand : offer ? who || "مرسل مش معروف" : r.entity_name || who || "جهة مش معروفة"), h("span", { class: "small mut" }, fmtDate(r.received_at))),
+      h("div", { class: "ml" }, r.asks || r.summary || r.subject || "")),
     h("div", { class: "chips" },
       h("span", { class: "chip " + (r.kind === "offer" ? "ok" : r.kind === "unsure" ? "warn" : "info") }, r.kind === "offer" ? "عرض مباشر من البراند" : r.kind === "agency" ? "عرض عن طريق وكالة" : r.kind === "unsure" ? "مش متأكد إنه عرض" : "رد على رسالتك"),
       outside && h("span", { class: "chip" }, "جهة برّه القايمة"),
@@ -480,7 +639,7 @@ function msgCard(r, refresh) {
       offer && r.entity_name && h("span", { class: "chip" }, "موجودة عندك: " + r.entity_name)),
     r.sender && h("div", { class: "small mut ltr" }, r.sender),
     r.subject && h("div", { class: "small mut txt" }, r.subject),
-    r.risk && h("div", { class: "box " + (r.kind === "unsure" || r.kind === "agency" ? "warn" : "bad") }, h("b", null, r.kind === "unsure" ? "ليه الوكيل مش متأكد" : r.kind === "agency" ? "اللي الوكيل ما قدرش يتأكد منه" : "⚠️ تحذير: ممكن يكون نصب"), h("div", { class: "txt" }, r.risk)),
+    r.risk && h("div", { class: "box " + (r.kind === "unsure" || r.kind === "agency" ? "warn" : "bad") }, h("b", null, r.kind === "unsure" ? "ليه الوكيل مش متأكد" : r.kind === "agency" ? "اللي الوكيل ما قدرش يتأكد منه" : "تحذير: ممكن يكون نصب"), h("div", { class: "txt" }, r.risk)),
     r.kind === "unsure" && h("div", { class: "small mut" }, "ما تفتحش أي رابط أو ملف من الرسالة دي قبل ما نتأكد من المرسل."),
     r.asks && h("div", { class: "kv" }, h("div", { class: "k" }, "طالبين إيه"), h("div", { class: "v" }, offer ? r.asks : linkify(r.asks))),
     h("div", { class: "kv" }, h("div", { class: "k" }, offer ? "ملخص الرسالة" : "ملخص الرد"), h("div", { class: "v" }, offer ? r.summary : linkify(r.summary))),
@@ -560,7 +719,7 @@ function mailFooter() {
   const hm = S.home || {}, lc = hm.mail_last_check, b30 = hm.blocked_30d || 0, bt = hm.blocked_total || 0;
   return h("div", { style: "margin-top:16px" },
     h("button", { class: "row", onclick: openBlocked },
-      h("div", { class: "g" }, h("div", { class: "nm" }, "🛡️ رسايل نصب اتحجبت"),
+      h("div", { class: "g" }, h("div", { class: "nm" }, "رسايل نصب اتحجبت"),
         h("div", { class: "sb" }, bt > 0 ? "الوكيل حكم إنها نصب مؤكد، فما ظهرتش لك. الإجمالي " + bt : "مفيش رسايل محجوبة لحد دلوقتي")),
       h("div", { class: "cnt" }, b30), h("span", { class: "small mut" }, "آخر 30 يوم")),
     h("div", { class: "card small mut" },
@@ -573,7 +732,7 @@ async function openBlocked() {
   const body = h("div", null, spinner());
   const close = () => { sh.remove(); document.body.style.overflow = ""; };
   const sh = h("div", { class: "sheet", style: "z-index:15" }, h("div", { class: "in" },
-    h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, "→"), h("div", { class: "ttl" }, "رسايل نصب اتحجبت")), body));
+    h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, ic("back")), h("div", { class: "ttl" }, "رسايل نصب اتحجبت")), body));
   document.body.append(sh); document.body.style.overflow = "hidden";
   const d = await run(call("blocked")); if (!d) { mount(body, empty("⚠️", "ما قدرتش أفتح السجل")); return; }
   mount(body,
@@ -600,7 +759,7 @@ async function viewFollow() {
 }
 function drawFollow(head) {
   mount($main, head, h("div", { class: "prog" }, h("span", null, F.total + " جهة")),
-    F.items.map((it) => h("button", { class: "row", onclick: () => openEntity(it.id) },
+    F.items.map((it) => h("button", { class: "row", "data-id": it.id, onclick: () => openEntity(it.id) },
       h("div", { class: "g" }, h("div", { class: "nm" }, it.name),
         h("div", { class: "sb" }, (it.last_contact ? "اتبعت " + fmtDate(it.last_contact) + (it.days != null ? " · من " + it.days + " يوم" : "") : "") + (it.reply ? " · " + it.reply : ""))),
       h("span", { class: "chip " + stCls(it.status) }, it.status))),
@@ -631,18 +790,20 @@ async function openEntity(id) {
   const body = h("div", null, spinner());
   const ttl = h("div", { class: "ttl" }, "…");
   let dirty = false;
-  const close = () => { sh.remove(); document.body.style.overflow = ""; if (dirty) { D.key = ""; refreshHome(); go(S.tab, true); } };
-  const sh = h("div", { class: "sheet" }, h("div", { class: "in" }, h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, "→"), ttl), body));
-  document.body.append(sh); document.body.style.overflow = "hidden";
+  if (ENT.close) ENT.close();
+  const close = () => { sh.remove(); ENT.close = null; document.body.classList.remove("has-ent"); document.body.style.overflow = ""; markSel(null); if (dirty) { D.key = ""; refreshHome(); go(S.tab, true); } };
+  const sh = h("div", { class: "sheet ent" }, h("div", { class: "in" }, h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, ic("back")), ttl), body));
+  document.body.append(sh); document.body.classList.add("has-ent"); ENT.close = close; markSel(id);
+  if (!isDesk()) document.body.style.overflow = "hidden";
   const load = async () => {
     const x = await run(call("entity", { id })); if (!x) { mount(body, empty("⚠️", "ما قدرتش أفتح الجهة")); return; }
     const e = x.e, doc = x.doc, dc = x.decision; ttl.textContent = e.name;
     const reqs = (await run(call("requests", { entity_id: id }))) || [];
     const sc = await call("score", { id }).catch(() => null);
     const needTr = !!e.lang && e.lang !== "ar" && e.lang !== "ar-eg";
-    const txt = (k) => (doc[k] ? [kv(doc, k), needTr && (doc[k + "_ar"]
+    const txt = (k) => (doc[k] ? h("div", { class: needTr ? "pair" : "" }, kv(doc, k), needTr && (doc[k + "_ar"]
       ? h("div", { class: "box info" }, h("b", null, "الترجمة بالعربي (حرفية) — " + (doc.tr_review === "اتراجعت ✓" ? "اتراجعت ✓" : "لسه ما اتراجعتش من وكيل تاني")), h("div", { class: "txt" }, doc[k + "_ar"]))
-      : h("div", { class: "box warn" }, "مفيش ترجمة عربي للنص ده لسه."))] : null);
+      : h("div", { class: "box warn" }, "مفيش ترجمة عربي للنص ده لسه."))) : null);
     const askEdit = () => {
       const ta = h("textarea", { placeholder: "مثال: شيل جملة اللايف، وخلّي السعر 800 دولار، والرسالة أقصر." });
       const m = h("div", { class: "modal", onclick: (ev) => { if (ev.target === m) m.remove(); } }, h("div", { class: "m" },
@@ -656,50 +817,64 @@ async function openEntity(id) {
     const decide = async (dec, note) => { if (await doDecide(e, dec, note, true)) { dirty = true; load(); } };
     const noteTa = h("textarea", { placeholder: "اكتب ملاحظة على الجهة دي…" });
     const stSel = h("select", null, ["أُرسل — لا رد", "رد آلي", "رد عام", "رد بشري", "تعذّر الوصول"].map((s) => h("option", { value: s, selected: s === e.status }, s)));
-    mount(body, 
-      h("div", { style: "display:flex;gap:10px;align-items:flex-start" },
+    const cur = sh._tab || "sum";
+    const pane = (tid, ...k) => h("div", { class: "pane", "data-tab": tid, style: tid === cur ? "" : "display:none" }, k);
+    const tabbar = h("div", { class: "etabs" }, [["sum", "الملخص"], ["mail", "الرسالة"], ["score", "التقييم"], ["log", "التواصل والسجل"]].map(([tid, l]) => h("button", { class: tid === cur ? "on" : "", "data-t": tid, onclick: () => {
+      sh._tab = tid; for (const p of body.querySelectorAll(".pane")) p.style.display = p.dataset.tab === tid ? "" : "none";
+      for (const b of tabbar.children) b.className = b.dataset.t === tid ? "on" : ""; } }, l)));
+    const total = sc && sc.total != null ? sc.total : e.score;
+    mount(body,
+      h("div", { class: "ehead" },
+        h("div", { class: "score lg" + (sc && sc.total != null ? scCls(total) : " old"), title: sc && sc.total != null ? "التقييم الجديد" : "الدرجة القديمة" }, total == null ? "–" : total),
         h("div", { style: "flex:1;min-width:0" }, h("p", { class: "big" }, e.name),
-          e.domain && h("a", { class: "dom ltr", href: "https://" + e.domain, target: "_blank", rel: "noopener noreferrer" }, e.domain)),
-        h("div", { class: "score" + (sc && sc.total != null ? "" : " old"), title: sc && sc.total != null ? "التقييم الجديد" : "الدرجة القديمة" }, sc && sc.total != null ? sc.total : (e.score == null ? "–" : e.score))),
-      scoreBox(sc),
+          e.domain && h("a", { class: "dom ltr", href: "https://" + e.domain, target: "_blank", rel: "noopener noreferrer" }, e.domain))),
       h("div", { class: "chips" },
         h("span", { class: "chip " + (sent ? "info" : e.ready ? "ok" : "") }, sent ? "اتبعت · " + e.status : e.ready ? "جاهزة ومتراجعة ✓" : "المستوى " + e.level + (e.review ? " · " + e.review : "")),
         dc && h("span", { class: "chip " + DEC[dc.decision][1] }, "قرارك: " + DEC[dc.decision][0]),
         e.source === "gpt" && h("span", { class: "chip warn" }, "مصدرها ChatGPT — مش متحقق منها")),
-      chipsFor(e),
-      doc.alert && h("div", { class: "box warn" }, h("b", null, "تنبيه"), linkify(doc.alert)),
-      dc && dc.note && h("div", { class: "box " + DEC[dc.decision][1] }, h("b", null, "ملاحظتك مع القرار"), dc.note),
-      x.recs.map(recBox),
-      /* actions */
-      !sent && e.ready && h("div", { class: "acts" },
-        h("button", { class: "btn bad", onclick: () => askNote2("reject") }, "ارفض"),
-        h("button", { class: "btn warn", onclick: () => askNote2("edit") }, "عدّل"),
-        h("button", { class: "btn ok", onclick: () => decide("approve", "") }, "وافق ✓")),
-      !sent && dc && h("button", { class: "btn wide sm", onclick: async () => { if (await run(call("undo_decide", { id }), "اترجع في القرار")) { dirty = true; load(); } } }, "ارجع في القرار"),
-      !sent && dc && dc.decision === "approve" && e.ready && h("button", { class: "btn wide", onclick: async () => {
-        if (!confirm("تأكيد: إنت بعتّ فعلًا لـ " + e.name + "؟\nده بيسجّل بس إنها اتبعتت، التطبيق مش بيبعت حاجة.")) return;
-        if (await run(call("mark_sent", { id, how: e.email_type || "" }), "اتسجّل إنها اتبعتت")) { dirty = true; load(); } } }, "سجّل إني بعتّ لها"),
-      sent && h("div", { class: "card", style: "margin-top:12px" }, h("div", { class: "k small mut" }, "حالة المراسلة"), stSel,
-        h("button", { class: "btn wide sm", onclick: async () => { if (stSel.value !== e.status && await run(call("set_status", { id, status: stSel.value }), "الحالة اتغيّرت")) { dirty = true; load(); } } }, "احفظ الحالة")),
-      sec("الفكرة", kv(doc, "idea"), kv(doc, "film_place")),
-      sec("ليه الجهة دي", kv(doc, "signal"), kv(doc, "signal_src"), kv(doc, "evidence"), kv(doc, "category"), kv(doc, "type")),
-      sec("التواصل", kv(doc, "channel"), kv(doc, "channel_kind"), kv(doc, "channel_src"), kv(doc, "contact_person"), kv(doc, "site"), kv(doc, "social"),
-        doc.channel && h("button", { class: "btn sm", onclick: () => copy(doc.channel) }, "انسخ القناة")),
-      sec("الإيميل", kv(doc, "email_lang"),
+      tabbar,
+      pane("sum",
+        doc.alert && h("div", { class: "box warn" }, h("b", null, "تنبيه"), linkify(doc.alert)),
+        dc && dc.note && h("div", { class: "box " + DEC[dc.decision][1] }, h("b", null, "ملاحظتك مع القرار"), dc.note),
+        x.recs.map(recBox),
+        doc.idea && h("div", { class: "idea" }, h("b", null, "الفكرة"), h("div", { class: "txt" }, doc.idea)),
+        kv(doc, "film_place"),
+        chipsFor(e),
+        sec("ليه الجهة دي", kv(doc, "signal"), kv(doc, "signal_src"), kv(doc, "evidence"), kv(doc, "category"), kv(doc, "type")),
+        !sent && dc && h("button", { class: "btn wide sm", onclick: async () => { if (await run(call("undo_decide", { id }), "اترجع في القرار")) { dirty = true; load(); } } }, "ارجع في القرار"),
+        !sent && dc && dc.decision === "approve" && e.ready && h("button", { class: "btn wide", onclick: async () => {
+          if (!confirm("تأكيد: إنت بعتّ فعلًا لـ " + e.name + "؟\nده بيسجّل بس إنها اتبعتت، التطبيق مش بيبعت حاجة.")) return;
+          if (await run(call("mark_sent", { id, how: e.email_type || "" }), "اتسجّل إنها اتبعتت")) { dirty = true; load(); } } }, "سجّل إني بعتّ لها"),
+        sent && h("div", { class: "card", style: "margin-top:12px" }, h("div", { class: "k small mut" }, "حالة المراسلة"), stSel,
+          h("button", { class: "btn wide sm", onclick: async () => { if (stSel.value !== e.status && await run(call("set_status", { id, status: stSel.value }), "الحالة اتغيّرت")) { dirty = true; load(); } } }, "احفظ الحالة"))),
+      pane("mail",
+        kv(doc, "email_lang"),
         doc.edit_review === "لسه" && h("div", { class: "box warn" }, "فيه تعديل على النص لسه ما اتراجعش من وكيل تاني."),
         doc.edit_review === "محتاج تعديل" && h("div", { class: "box bad" }, h("b", null, "مراجع التعديل: محتاج تعديل"), doc.edit_review_note || ""),
         txt("subject"), txt("first_line"),
-        doc.email_body ? [txt("email_body"), h("button", { class: "btn sm", onclick: () => copy(doc.email_body) }, "انسخ النص"), kv(doc, "body_review"), kv(doc, "body_review_note"), kv(doc, "body_by"), kv(doc, "body_reviewer")]
+        doc.email_body ? [txt("email_body"), h("button", { class: "btn sm", onclick: () => copy(doc.email_body) }, "انسخ النص"), kv(doc, "body_review"), kv(doc, "body_review_note"),
+            doc.body_by && h("div", { class: "small mut", style: "margin-top:6px" }, "كتبه " + ag(doc.body_by) + (doc.body_reviewer ? " وراجعه " + ag(doc.body_reviewer) : ""))]
           : h("div", { class: "box warn" }, "نص الإيميل لسه ما اتكتبش."),
-        !sent && h("button", { class: "btn wide acc", onclick: askEdit }, "✍️ اطلب تعديل من الوكيل")),
-      sec("طلباتك للوكيل", reqs.map(reqCard(load))),
-      sec("المراسلة", kv(doc, "last_contact"), kv(doc, "reply"), kv(doc, "gmail_thread"), kv(doc, "gmail_draft")),
-      sec("الردود", x.replies.map((r) => h("div", { class: "ev" }, h("b", null, fmtDate(r.received_at) + " · " + (r.sender || "")), h("div", { class: "txt" }, r.summary)))),
-      sec("المراجعة", e.review && h("div", { class: "kv" }, h("div", { class: "k" }, "نتيجة المراجعة"), h("div", { class: "v" }, e.review + (e.reviewed_at ? " · " + fmtDate(e.reviewed_at) : ""))), kv(doc, "reviewer_note"), kv(doc, "notes")),
-      sec("عوامل الدرجة", h("div", { class: "chips" }, ["f_fit", "f_reach", "f_arab", "f_ease", "f_timing", "f_creator", "f_bonus"].map((k) => doc[k] != null && doc[k] !== "" ? h("span", { class: "chip" }, LBL[k] + ": " + doc[k]) : null))),
-      sec("ملاحظة جديدة", noteTa, h("button", { class: "btn wide sm", onclick: async () => { if (noteTa.value.trim() && await run(call("note", { id, text: noteTa.value.trim() }), "الملاحظة اتسجّلت")) load(); } }, "سجّل الملاحظة")),
-      sec("السجل", x.events.map((ev) => h("div", { class: "ev" }, h("span", { class: "mut" }, fmtDT(ev.at) + " · " + ev.actor + " · "), evText(ev))), !x.events.length && h("div", { class: "mut small" }, "مفيش تعديلات متسجلة")),
-      h("div", { class: "small mut center", style: "margin-top:16px" }, "رقم الجهة: " + e.id));
+        !sent && h("button", { class: "btn wide acc", onclick: askEdit }, "اطلب تعديل من الوكيل"),
+        sec("طلباتك للوكيل", reqs.map(reqCard(load)))),
+      pane("score",
+        scoreBox(sc),
+        !(sc && sc.total != null) && h("div", { class: "box info" }, "الجهة دي لسه ما اتقيّمتش بالنظام الجديد. الدرجة اللي فوق هي الدرجة القديمة."),
+        sec("المراجعة", e.review && h("div", { class: "kv" }, h("div", { class: "k" }, "نتيجة المراجعة"), h("div", { class: "v" }, e.review + (e.reviewed_at ? " · " + fmtDate(e.reviewed_at) : ""))), kv(doc, "reviewer_note"), kv(doc, "notes")),
+        sec("عوامل الدرجة القديمة", h("div", { class: "chips" }, ["f_fit", "f_reach", "f_arab", "f_ease", "f_timing", "f_creator", "f_bonus"].map((k) => doc[k] != null && doc[k] !== "" ? h("span", { class: "chip" }, LBL[k] + ": " + doc[k]) : null)))),
+      pane("log",
+        sec("التواصل", kv(doc, "channel"), kv(doc, "channel_kind"), kv(doc, "channel_src"), kv(doc, "contact_person"), kv(doc, "site"), kv(doc, "social"),
+          doc.channel && h("button", { class: "btn sm", onclick: () => copy(doc.channel) }, "انسخ القناة")),
+        sec("المراسلة", kv(doc, "last_contact"), kv(doc, "reply"), kv(doc, "gmail_thread"), kv(doc, "gmail_draft")),
+        sec("الردود", x.replies.map((r) => h("div", { class: "ev" }, h("b", null, fmtDate(r.received_at) + " · " + (r.sender || "")), h("div", { class: "txt" }, r.summary)))),
+        sec("ملاحظة جديدة", noteTa, h("button", { class: "btn wide sm", onclick: async () => { if (noteTa.value.trim() && await run(call("note", { id, text: noteTa.value.trim() }), "الملاحظة اتسجّلت")) load(); } }, "سجّل الملاحظة")),
+        sec("السجل", x.events.map((ev) => h("div", { class: "ev" }, h("span", { class: "mut" }, fmtDT(ev.at) + " · " + ag(ev.actor) + " · "), evText(ev))), !x.events.length && h("div", { class: "mut small" }, "مفيش تعديلات متسجلة")),
+        h("div", { class: "small mut center", style: "margin-top:16px" }, "رقم الجهة: " + e.id)),
+      h("div", { class: "padend" }),
+      !sent && e.ready && h("div", { class: "acts dock" },
+        h("button", { class: "btn bad", onclick: () => askNote2("reject") }, "ارفض"),
+        h("button", { class: "btn warn", onclick: () => askNote2("edit") }, "عدّل"),
+        h("button", { class: "btn ok", onclick: () => decide("approve", "") }, "وافق ✓")));
     function askNote2(dec) {
       const ta = h("textarea", { placeholder: dec === "edit" ? "إيه اللي محتاج يتعدّل؟ (اختياري)" : "سبب الرفض (اختياري)" });
       const m = h("div", { class: "modal", onclick: (ev) => { if (ev.target === m) m.remove(); } }, h("div", { class: "m" },
@@ -728,7 +903,7 @@ async function openRequests() {
   const body = h("div", null, spinner());
   const close = () => { sh.remove(); document.body.style.overflow = ""; };
   const sh = h("div", { class: "sheet", style: "z-index:15" }, h("div", { class: "in" },
-    h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, "→"), h("div", { class: "ttl" }, "طلبات التعديل للوكيل")), body));
+    h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, ic("back")), h("div", { class: "ttl" }, "طلبات التعديل للوكيل")), body));
   document.body.append(sh); document.body.style.overflow = "hidden";
   const load = async () => {
     const list = await run(call("requests", {})); if (!list) return;
@@ -755,7 +930,7 @@ function openSearch() {
   };
   inp.addEventListener("input", () => { clearTimeout(t); t = setTimeout(doit, 450); });
   const sh = h("div", { class: "sheet", style: "z-index:15" }, h("div", { class: "in" },
-    h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, "→"), h("form", { style: "flex:1", onsubmit: (e) => { e.preventDefault(); clearTimeout(t); doit(); } }, inp)), res));
+    h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, ic("back")), h("form", { style: "flex:1", onsubmit: (e) => { e.preventDefault(); clearTimeout(t); doit(); } }, inp)), res));
   document.body.append(sh); document.body.style.overflow = "hidden"; inp.focus();
 }
 
@@ -764,7 +939,7 @@ async function openMore() {
   const body = h("div", null, spinner());
   const close = () => { sh.remove(); document.body.style.overflow = ""; };
   const sh = h("div", { class: "sheet", style: "z-index:15" }, h("div", { class: "in" },
-    h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, "→"), h("div", { class: "ttl" }, "الإعدادات والوكلاء")), body));
+    h("div", { class: "bar" }, h("button", { class: "icb", onclick: close, "aria-label": "رجوع" }, ic("back")), h("div", { class: "ttl" }, "الإعدادات والوكلاء")), body));
   document.body.append(sh); document.body.style.overflow = "hidden";
   const load = async () => {
     const d = await run(call("agents")); if (!d) return;
@@ -788,6 +963,15 @@ async function openMore() {
   };
   load();
 }
+
+document.addEventListener("keydown", (ev) => {
+  if (!ENT.close || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName || "") || document.querySelector(".modal")) return;
+  if (ev.key === "Escape") { ENT.close(); return; }
+  if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+  const rows = [...document.querySelectorAll("main .row[data-id]")], i = rows.findIndex((r) => r.classList.contains("sel"));
+  const n = rows[i + (ev.key === "ArrowDown" ? 1 : -1)]; if (i < 0 || !n) return;
+  ev.preventDefault(); n.scrollIntoView({ block: "nearest" }); openEntity(n.dataset.id);
+});
 
 /* ---------- boot ---------- */
 function boot() {
