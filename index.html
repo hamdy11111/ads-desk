@@ -719,7 +719,7 @@ function msgCard(r, refresh) {
 function draftBox(r, refresh) {
   const notAr = !/[ء-ي]/.test(r.suggested_reply), q = r.send_req, open = q && q.status === "open", sent = q && q.status === "sent";
   const ask = () => {
-    if (!confirm("الرد ده هيتبعت بالحرف زي ما هو مكتوب، من البريد الجديد partnerships@hamdywafaa.cloud وبالتوقيع الجديد. الترجمة العربي مش بتتبعت. موافق؟")) return;
+    if (!confirm("موافقتك هتتسجّل، والرد مش هيتبعت دلوقتي.\nهيتبعت بالحرف من البريد الجديد لما تقول للمشرف «ابعت الردود المتوافق عليها».\nالترجمة العربي مش بتتبعت. موافق؟")) return;
     const prev = r.send_req;
     r.send_req = { status: "open", stale: false }; bump("send_open", 1); swapCard(r, refresh);
     toast("موافقتك اتسجّلت. قول للمشرف: «ابعت الردود المتوافق عليها»");
@@ -732,6 +732,20 @@ function draftBox(r, refresh) {
     call("send_request_cancel", { reply_id: r.id }).then(() => { refreshHome(); })
       .catch((e) => { r.send_req = prev; bump("send_open", 1); swapCard(r, refresh); toast("ما اتلغاش: " + e.message); });
   };
+  const sendNow = async (ev) => {
+    const btn = ev.currentTarget;
+    const to = (String(r.sender || "").match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/) || [""])[0];
+    if (!confirm("تنبيه: الرد ده هيتبعت دلوقتي حالًا إلى " + to + "\nمن البريد الجديد partnerships@hamdywafaa.cloud وبالتوقيع الجديد، بالنص المكتوب بالحرف.\nبعد الإرسال مش هينفع يترجع. تبعت؟")) return;
+    btn.disabled = true; btn.textContent = "بيتبعت…";
+    try {
+      const j = await post({ action: "send_reply_now", reply_id: r.id, draft: r.suggested_reply }, true);
+      CACHE.clear();
+      if (r.send_req && r.send_req.status === "open") bump("send_open", -1);
+      r.send_req = { status: "sent", done_at: new Date().toISOString() };
+      if (r.status === "new") { r.status = "done"; bump(NEWKEY[r.kind || "reply"], -1); }
+      swapCard(r, refresh); toast("اتبعت ✓ إلى " + ((j.data && j.data.to) || to)); refreshHome();
+    } catch (e) { btn.disabled = false; btn.textContent = "ابعت فورًا"; toast(e.message); }
+  };
   return h("div", { class: "box info" },
     h("b", null, sent ? "الرد اللي اتبعت" : "رد مقترح (مسودة، مش مبعوت)"),
     notAr && r.suggested_reply_ar && h("div", { class: "txt" }, r.suggested_reply_ar),
@@ -742,7 +756,8 @@ function draftBox(r, refresh) {
     open && h("div", { class: "chips", style: "margin-top:8px" }, h("span", { class: "chip warn" }, q.stale ? "المسودة اتغيّرت بعد موافقتك: وافق تاني" : "وافقت على إرساله · مستني الإرسال")),
     h("div", { style: "display:flex;gap:8px;margin-top:8px;flex-wrap:wrap" },
       h("button", { class: "btn sm", onclick: () => copy(r.suggested_reply) }, "انسخ"),
-      !sent && !open && !(notAr && !r.suggested_reply_ar) && /@/.test(r.sender || "") && h("button", { class: "btn sm acc", onclick: ask }, "وافق على إرسال الرد ده"),
+      !sent && !open && !(notAr && !r.suggested_reply_ar) && /@/.test(r.sender || "") && h("button", { class: "btn sm acc", onclick: ask }, "وافق على الإرسال"),
+      !sent && !(open && q.stale) && !(notAr && !r.suggested_reply_ar) && /@/.test(r.sender || "") && h("button", { class: "btn sm ok", onclick: sendNow }, "ابعت فورًا"),
       open && h("button", { class: "btn sm", onclick: cancel }, "الغي طلب الإرسال"),
       open && q.stale && h("button", { class: "btn sm acc", onclick: async () => { if (await run(call("send_request_cancel", { reply_id: r.id }))) { r.send_req = null; bump("send_open", -1); ask(); } } }, "وافق على المسودة الجديدة")));
 }
